@@ -3805,4 +3805,559 @@
     }
 
     .net
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05080f" />
+  <title>Harshu AI Studio</title>
+  <style id="harshu-cyber-style">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 16%, rgba(6, 182, 212, 0.24), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(234, 179, 8, 0.14), transparent 50%),
+        #05080f;
+      color: #ecfdf5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+
+    #harshuCyberRoot {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .c-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 18px;
+      background: rgba(10, 17, 29, 0.94);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .c-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .c-mark {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 55%, #eab308 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #03120e;
+    }
+
+    .c-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .c-sub {
+      font-size: 11.5px;
+      color: #67e8f9;
+      margin-top: 1px;
+    }
+
+    .c-status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .c-status-pill.is-offline {
+      background: rgba(234, 179, 8, 0.16);
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .c-card {
+      width: 100%;
+      background: rgba(10, 17, 29, 0.95);
+      border: 1px solid rgba(6, 182, 212, 0.36);
+      border-radius: 20px;
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
+    }
+
+    .c-hero {
+      border-radius: 15px;
+      padding: 14px;
+      background: linear-gradient(135deg, #059669 0%, #0891b2 55%, #0284c7 100%);
+      color: #ffffff;
+      border: 1px solid rgba(103, 232, 249, 0.35);
+    }
+
+    .c-hero h2 {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .c-hero p {
+      font-size: 12.5px;
+      margin-top: 4px;
+      color: #ecfeff;
+    }
+
+    .c-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a5f3fc;
+      margin-bottom: -4px;
+    }
+
+    .c-input,
+    .c-textarea,
+    .c-select {
+      width: 100%;
+      background: #05080f;
+      color: #f8fafc;
+      border: 1.5px solid rgba(16, 185, 129, 0.38);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .c-input:focus,
+    .c-textarea:focus,
+    .c-select:focus {
+      border-color: #22d3ee;
+    }
+
+    .c-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .c-btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #03120e;
+      background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+      cursor: pointer;
+    }
+
+    .c-btn-secondary {
+      width: 100%;
+      border-radius: 12px;
+      padding: 11.5px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: #101b2e;
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      cursor: pointer;
+    }
+
+    .c-btn-gold {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1c1302;
+      background: linear-gradient(135deg, #facc15 0%, #38bdf8 100%);
+      cursor: pointer;
+    }
+
+    .c-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .c-output {
+      background: #05080f;
+      border: 1.5px solid rgba(34, 211, 238, 0.42);
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 84px;
+      color: #cffafe;
+    }
+
+    .c-msg {
+      font-size: 12px;
+      font-weight: 700;
+      color: #34d399;
+      min-height: 16px;
+    }
+
+    .c-msg.is-err {
+      color: #fb7185;
+    }
+
+    .c-hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="harshuCyberRoot">
+    <header class="c-header">
+      <div class="c-brand">
+        <div class="c-mark">H</div>
+        <div>
+          <div class="c-title">Harshu AI Studio</div>
+          <div class="c-sub" id="cyberModeLabel">Chrome Web Mode</div>
+        </div>
+      </div>
+      <span class="c-status-pill" id="cyberNetPill">Online</span>
+    </header>
+
+    <section class="c-card" id="cyberPinCard">
+      <div class="c-hero">
+        <h2 id="cyberPinTitle">Owner PIN</h2>
+        <p id="cyberPinSub">Is device ke liye apna 4-8 digit Owner PIN enter karein.</p>
+      </div>
+
+      <label class="c-label" for="cyberPinInput">Owner PIN</label>
+      <input
+        class="c-input"
+        id="cyberPinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="8"
+        placeholder="PIN enter karein"
+        autocomplete="off"
+      />
+
+      <button class="c-btn-primary" id="cyberUnlockBtn" type="button">Unlock Studio</button>
+      <button class="c-btn-secondary" id="cyberResetBtn" type="button">Reset PIN</button>
+      <div class="c-msg" id="cyberPinMsg"></div>
+    </section>
+
+    <section class="c-card c-hide" id="cyberStudioCard">
+      <div class="c-hero">
+        <h2>Creator Studio</h2>
+        <p>Cyber-emerald workspace for titles, hooks, tags and scripts.</p>
+      </div>
+
+      <label class="c-label" for="cyberToolSelect">Tool Select Karein</label>
+      <select class="c-select" id="cyberToolSelect">
+        <option value="title">High-CTR Video Titles</option>
+        <option value="hook">2-Second Video Hook</option>
+        <option value="desc">Description and Tags</option>
+        <option value="line">Short Punchline</option>
+      </select>
+
+      <label class="c-label" for="cyberTopicInput">Topic Ya Idea Likhein</label>
+      <textarea
+        class="c-textarea"
+        id="cyberTopicInput"
+        placeholder="Apna video topic ya idea likhein..."
+      ></textarea>
+
+      <div class="c-grid">
+        <button class="c-btn-primary" id="cyberGenBtn" type="button">Generate</button>
+        <button class="c-btn-gold" id="cyberCopyBtn" type="button">Copy Output</button>
+      </div>
+
+      <div class="c-output" id="cyberOutputBox">Yahan aapka studio output dikhega...</div>
+
+      <div class="c-grid">
+        <button class="c-btn-secondary" id="cyberLockBtn" type="button">Lock Studio</button>
+        <button class="c-btn-secondary" id="cyberClearBtn" type="button">Clear Box</button>
+      </div>
+
+      <div class="c-msg" id="cyberStudioMsg"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (window.__harshuCleanTimer) {
+        clearInterval(window.__harshuCleanTimer);
+        window.__harshuCleanTimer = null;
+      }
+
+      // Purane service workers aur old cache entries ko clean karein taaki hang/stale load na ho
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          for (var i = 0; i < regs.length; i++) {
+            regs[i].unregister();
+          }
+        }).catch(function () {});
+      }
+
+      if (window.caches && typeof window.caches.keys === "function") {
+        window.caches.keys().then(function (keys) {
+          for (var i = 0; i < keys.length; i++) {
+            window.caches.delete(keys[i]);
+          }
+        }).catch(function () {});
+      }
+
+      // Safe storage wrapper (agar storage restricted ho to memory fallback use kare)
+      var memoryStore = {};
+      function readStore(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+      function writeStore(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {
+          memoryStore[key] = val;
+        }
+      }
+      function removeStore(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (_) {
+          delete memoryStore[key];
+        }
+      }
+
+      // Ek baar stray/duplicate outer elements hatane ka safe guard
+      function purgeStrayNodes() {
+        try {
+          var root = document.getElementById("harshuCyberRoot");
+          if (!root || !document.body) return;
+          var kids = Array.from(document.body.children);
+          for (var i = 0; i < kids.length; i++) {
+            var el = kids[i];
+            if (el !== root && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+              try {
+                el.remove();
+              } catch (_) {
+                el.style.display = "none";
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener("error", function () {
+        purgeStrayNodes();
+      });
+
+      window.addEventListener("unhandledrejection", function () {
+        purgeStrayNodes();
+      });
+
+      var PIN_KEY = "harshu_cyber_pin_v1";
+      var OUT_KEY = "harshu_cyber_out_v1";
+
+      var modeLabel = document.getElementById("cyberModeLabel");
+      var netPill = document.getElementById("cyberNetPill");
+      var pinCard = document.getElementById("cyberPinCard");
+      var studioCard = document.getElementById("cyberStudioCard");
+      var pinTitle = document.getElementById("cyberPinTitle");
+      var pinSub = document.getElementById("cyberPinSub");
+      var pinInput = document.getElementById("cyberPinInput");
+      var unlockBtn = document.getElementById("cyberUnlockBtn");
+      var resetBtn = document.getElementById("cyberResetBtn");
+      var pinMsg = document.getElementById("cyberPinMsg");
+
+      var toolSelect = document.getElementById("cyberToolSelect");
+      var topicInput = document.getElementById("cyberTopicInput");
+      var genBtn = document.getElementById("cyberGenBtn");
+      var copyBtn = document.getElementById("cyberCopyBtn");
+      var outputBox = document.getElementById("cyberOutputBox");
+      var lockBtn = document.getElementById("cyberLockBtn");
+      var clearBtn = document.getElementById("cyberClearBtn");
+      var studioMsg = document.getElementById("cyberStudioMsg");
+
+      function updateEnvStatus() {
+        var standalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+        modeLabel.textContent = standalone ? "Android App Mode" : "Chrome Web Mode";
+
+        var online = navigator.onLine;
+        netPill.textContent = online ? "Online" : "Offline";
+        netPill.classList.toggle("is-offline", !online);
+      }
+
+      function refreshPinView() {
+        var saved = readStore(PIN_KEY);
+        if (!saved) {
+          pinTitle.textContent = "Set Owner PIN";
+          pinSub.textContent = "Pehli baar ke liye 4-8 digit ka Owner PIN set karein.";
+          unlockBtn.textContent = "Set PIN and Open Studio";
+        } else {
+          pinTitle.textContent = "Owner PIN";
+          pinSub.textContent = "Is device ke liye apna Owner PIN enter karein.";
+          unlockBtn.textContent = "Unlock Studio";
+        }
+      }
+
+      function showStudio() {
+        pinMsg.textContent = "";
+        pinMsg.classList.remove("is-err");
+        pinCard.classList.add("c-hide");
+        studioCard.classList.remove("c-hide");
+        var prevOut = readStore(OUT_KEY);
+        if (prevOut) {
+          outputBox.textContent = prevOut;
+        }
+      }
+
+      purgeStrayNodes();
+      updateEnvStatus();
+      refreshPinView();
+
+      window.addEventListener("online", updateEnvStatus);
+      window.addEventListener("offline", updateEnvStatus);
+      window.addEventListener("resize", updateEnvStatus);
+
+      unlockBtn.addEventListener("click", function () {
+        var entered = (pinInput.value || "").trim();
+        if (entered.length < 4) {
+          pinMsg.className = "c-msg is-err";
+          pinMsg.textContent = "Kam se kam 4 digit ka PIN enter karein.";
+          return;
+        }
+        var saved = readStore(PIN_KEY);
+        if (!saved) {
+          writeStore(PIN_KEY, entered);
+          pinInput.value = "";
+          showStudio();
+        } else if (entered === saved) {
+          pinInput.value = "";
+          showStudio();
+        } else {
+          pinMsg.className = "c-msg is-err";
+          pinMsg.textContent = "Galat PIN hai. Dobara try karein.";
+        }
+      });
+
+      pinInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          unlockBtn.click();
+        }
+      });
+
+      resetBtn.addEventListener("click", function () {
+        removeStore(PIN_KEY);
+        pinInput.value = "";
+        pinMsg.className = "c-msg";
+        pinMsg.textContent = "PIN reset ho gaya. Naya PIN set karein.";
+        refreshPinView();
+      });
+
+      lockBtn.addEventListener("click", function () {
+        pinInput.value = "";
+        studioCard.classList.add("c-hide");
+        pinCard.classList.remove("c-hide");
+        refreshPinView();
+      });
+
+      genBtn.addEventListener("click", function () {
+        var topic = (topicInput.value || "").trim() || "New Video";
+        var mode = toolSelect.value;
+        var result = "";
+
+        if (mode === "title") {
+          result =
+            "1. " + topic + " - Complete Guide and Highlights\n" +
+            "2. " + topic + " | Key Moments Explained\n" +
+            "3. " + topic + " - Fast Breakdown";
+        } else if (mode === "hook") {
+          result = '2-Second Hook:\n"Agar aap ' + topic + ' try karne wale ho, to pehle yeh baat zaroor jaan lein."';
+        } else if (mode === "desc") {
+          var cleanTag = topic.replace(/[^a-zA-Z0-9]/g, "") || "HarshuAIStudio";
+          result =
+            topic + " ka fast aur clean breakdown is video mein dekhein.\n\n" +
+            "Tags: #HarshuAIStudio #Shorts #Trending #" + cleanTag;
+        } else {
+          result = 'Punchline:\n"' + topic + ' ka plan 2 minute mein banaya tha, aur tayyari karte-karte poora din nikal gaya."';
+        }
+
+        outputBox.textContent = result;
+        writeStore(OUT_KEY, result);
+        studioMsg.className = "c-msg";
+        studioMsg.textContent = "Generated and saved.";
+      });
+
+      copyBtn.addEventListener("click", function () {
+        var text = outputBox.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            studioMsg.className = "c-msg";
+            studioMsg.textContent = "Output copy ho gaya.";
+          }).catch(function () {
+            studioMsg.className = "c-msg";
+            studioMsg.textContent = "Text select karke copy karein.";
+          });
+        } else {
+          studioMsg.className = "c-msg";
+          studioMsg.textContent = "Text select karke copy karein.";
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        topicInput.value = "";
+        outputBox.textContent = "Yahan aapka studio output dikhega...";
+        removeStore(OUT_KEY);
+        studioMsg.className = "c-msg";
+        studioMsg.textContent = "Cleared.";
+      });
+    })();
+  </script>
+</body>
+</html>
 
