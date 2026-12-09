@@ -2660,3 +2660,85 @@
   setInterval(forceSinglePinBox, 400);
 })();
 </script>
+<script>
+(function () {
+  function removeExtraModeBars() {
+    const bars = Array.from(document.querySelectorAll("div, header, section")).filter((el) => {
+      if (el.tagName === "BODY" || el.classList.contains("wrap")) return false;
+      const txt = (el.innerText || "").toLowerCase();
+      const hasStudio = txt.includes("harshu ai studio");
+      const hasModeOrNet =
+        txt.includes("chrome web mode") ||
+        txt.includes("android app mode") ||
+        txt.includes("browser mode") ||
+        txt.includes("online") ||
+        txt.includes("offline");
+
+      // Sirf chhoti header/status strip pakdein, poore card ko nahi
+      const isSmallStrip = hasStudio && hasModeOrNet && !txt.includes("unlock studio") && !txt.includes("set pin") && !txt.includes("reset pin") && el.innerText.trim().length < 140;
+      const hasNestedStrip = Array.from(el.querySelectorAll("div, header, section")).some((child) => {
+        const cTxt = (child.innerText || "").toLowerCase();
+        return cTxt.includes("harshu ai studio") && (cTxt.includes("chrome web mode") || cTxt.includes("android app mode") || cTxt.includes("online")) && child.innerText.trim().length < 140;
+      });
+
+      return isSmallStrip && !hasNestedStrip;
+    });
+
+    if (bars.length > 1) {
+      bars.slice(1).forEach((dup) => {
+        dup.style.setProperty("display", "none", "important");
+        dup.style.setProperty("height", "0px", "important");
+        dup.style.setProperty("margin", "0px", "important");
+        dup.style.setProperty("padding", "0px", "important");
+        dup.style.setProperty("overflow", "hidden", "important");
+        try { dup.remove(); } catch (e) {}
+      });
+    }
+  }
+
+  removeExtraModeBars();
+  document.addEventListener("DOMContentLoaded", removeExtraModeBars);
+  window.addEventListener("load", removeExtraModeBars);
+  setInterval(removeExtraModeBars, 300);
+})();
+</script>
+<script>
+(function () {
+  function fixHarshuScreen() {
+    // 1. Extra duplicate "Harshu AI Studio" header strips hatayein (sirf pehli rakhein)
+    const bars = Array.from(document.querySelectorAll("div, header, section")).filter((el) => {
+      if (el.tagName === "BODY" || el.classList.contains("wrap")) return false;
+      const t = (el.innerText || "").toLowerCase().trim();
+      return (
+        t.includes("harshu ai studio") &&
+        (t.includes("chrome web mode") || t.includes("android app mode") || t.includes("online") || t.includes("offline")) &&
+        !t.includes("pin") &&
+        t.length < 130 &&
+        !el.querySelector("div.topbar, header")
+      );
+    });
+    bars.slice(1).forEach((d) => {
+      d.style.setProperty("display", "none", "important");
+      try { d.remove(); } catch (e) {}
+    });
+
+    // 2. Agar PIN input ya button hide ho gaya hai to pehle PIN box ko visible rakhein
+    const firstPinInput = document.querySelector('input[type="password"], input[inputmode="numeric"]');
+    if (firstPinInput) {
+      firstPinInput.style.setProperty("display", "block", "important");
+      const card = firstPinInput.closest(".card, form, div");
+      if (card) {
+        card.style.setProperty("display", "flex", "important");
+        card.querySelectorAll("button, input, label").forEach((el) => {
+          el.style.setProperty("display", "block", "important");
+        });
+      }
+    }
+  }
+
+  fixHarshuScreen();
+  window.addEventListener("load", fixHarshuScreen);
+  setInterval(fixHarshuScreen, 350);
+})();
+</script>
+
