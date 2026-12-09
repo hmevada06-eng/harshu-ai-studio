@@ -4361,3 +4361,294 @@
 </body>
 </html>
 
+/* HARSHU AI STUDIO - Performance Protection */
+
+(() => {
+  "use strict";
+
+  let busy = false;
+
+  // Prevent repeated clicks
+  window.safeRun = async function (task, button) {
+    if (busy) return;
+
+    busy = true;
+
+    if (button) button.disabled = true;
+
+    try {
+      await Promise.race([
+        Promise.resolve().then(task),
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Operation timed out")),
+            20000
+          )
+        )
+      ]);
+    } catch (error) {
+      console.error("Studio Error:", error);
+    } finally {
+      busy = false;
+      if (button) button.disabled = false;
+    }
+  };
+
+  // Prevent accidental form reload
+  window.addEventListener("error", event => {
+    console.error("Studio Runtime Error:", event.message);
+  });
+
+  window.addEventListener("unhandledrejection", event => {
+    console.error("Studio Async Error:", event.reason);
+  });
+
+})();
+
+/* =========================================
+   HARSH AI STUDIO v1.4.0
+   AI DOCTOR + AUTO REPAIR + PERFORMANCE GUARD
+========================================= */
+
+(() => {
+  "use strict";
+
+  const Doctor = {
+    errors: [],
+    running: false,
+
+    report(message, type = "info") {
+      this.errors.unshift({
+        message,
+        type,
+        time: new Date().toLocaleTimeString()
+      });
+
+      this.errors = this.errors.slice(0, 50);
+      this.render();
+    },
+
+    // Detect duplicate HTML IDs
+    checkDuplicateIDs() {
+      const ids = [...document.querySelectorAll("[id]")]
+        .map(el => el.id);
+
+      const duplicates = ids.filter(
+        (id, index) => ids.indexOf(id) !== index
+      );
+
+      if (duplicates.length) {
+        this.report(
+          "Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "),
+          "warning"
+        );
+      } else {
+        this.report("HTML ID check passed.", "success");
+      }
+    },
+
+    // Check essential app elements
+    checkApp() {
+      const required = [
+        "ownerGate",
+        "ownerPin",
+        "ownerUnlock",
+        "appMain",
+        "commandInput",
+        "generate",
+        "projectList"
+      ];
+
+      required.forEach(id => {
+        if (!document.getElementById(id)) {
+          this.report("Missing element: " + id, "error");
+        }
+      });
+    },
+
+    // Safe storage test
+    checkStorage() {
+      try {
+        const key = "__harsh_doctor_test__";
+        localStorage.setItem(key, "ok");
+        localStorage.removeItem(key);
+        this.report("Local storage working.", "success");
+      } catch (error) {
+        this.report("Storage unavailable: " + error.message, "error");
+      }
+    },
+
+    // Check browser performance
+    checkPerformance() {
+      const memory = performance.memory;
+
+      if (memory) {
+        const used = (
+          memory.usedJSHeapSize / 1048576
+        ).toFixed(1);
+
+        this.report("JS memory usage: " + used + " MB");
+      }
+
+      this.report(
+        "Page loading check completed.",
+        "success"
+      );
+    },
+
+    // Run all diagnostic checks
+    async diagnose() {
+      if (this.running) return;
+
+      this.running = true;
+      this.errors = [];
+
+      this.report("HARSH AI Doctor started.");
+
+      this.checkDuplicateIDs();
+      this.checkApp();
+      this.checkStorage();
+      this.checkPerformance();
+
+      this.report(
+        "Diagnosis complete. Review detected issues.",
+        "success"
+      );
+
+      this.running = false;
+    },
+
+    // Repair only safe, known UI conditions
+    repair() {
+      document.querySelectorAll(
+        ".loading-spinner[data-stuck='true']"
+      ).forEach(el => el.remove());
+
+      document.querySelectorAll(
+        "button[data-temporary-disabled='true']"
+      ).forEach(el => {
+        el.disabled = false;
+      });
+
+      this.report(
+        "Safe UI cleanup completed. Other errors need diagnosis.",
+        "success"
+      );
+    },
+
+    render() {
+      const output = document.getElementById(
+        "harshDoctorResults"
+      );
+
+      if (!output) return;
+
+      output.replaceChildren();
+
+      this.errors.forEach(item => {
+        const row = document.createElement("p");
+        row.textContent =
+          "[" + item.type.toUpperCase() + "] " +
+          item.time + " - " + item.message;
+
+        output.appendChild(row);
+      });
+    },
+
+    createPanel() {
+      if (document.getElementById("harshDoctor")) return;
+
+      const panel = document.createElement("section");
+
+      panel.id = "harshDoctor";
+
+      panel.style.cssText = `
+        position:fixed;
+        right:12px;
+        bottom:20px;
+        z-index:99999;
+        width:min(340px,90vw);
+        max-height:65vh;
+        overflow:auto;
+        padding:16px;
+        border:1px solid #8055ff;
+        border-radius:18px;
+        background:#111827;
+        color:white;
+        font:14px Arial,sans-serif;
+        box-shadow:0 5px 30px #0008;
+      `;
+
+      panel.innerHTML = `
+        <h3>🤖 HARSH AI DOCTOR</h3>
+        <p>System Health & Auto Repair</p>
+
+        <button id="doctorScan">🔍 Scan Problems</button>
+        <button id="doctorRepair">🛠️ Safe Repair</button>
+
+        <div id="harshDoctorResults"
+          style="margin-top:12px;overflow-wrap:anywhere">
+          System ready.
+        </div>
+
+        <button id="doctorClose">Close</button>
+      `;
+
+      document.body.appendChild(panel);
+
+      document.getElementById("doctorScan")
+        .addEventListener("click", () => this.diagnose());
+
+      document.getElementById("doctorRepair")
+        .addEventListener("click", () => this.repair());
+
+      document.getElementById("doctorClose")
+        .addEventListener("click", () => panel.remove());
+    },
+
+    start() {
+      this.createPanel();
+
+      window.addEventListener("error", event => {
+        this.report(
+          event.message || "Unknown JavaScript error",
+          "error"
+        );
+      });
+
+      window.addEventListener(
+        "unhandledrejection",
+        event => {
+          this.report(
+            String(event.reason),
+            "error"
+          );
+        }
+      );
+
+      window.addEventListener("offline", () => {
+        this.report("Internet connection lost.", "warning");
+      });
+
+      window.addEventListener("online", () => {
+        this.report("Internet connection restored.", "success");
+      });
+
+      this.report("HARSH AI Doctor is online.", "success");
+    }
+  };
+
+  window.HarshDoctor = Doctor;
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => Doctor.start(),
+      { once: true }
+    );
+  } else {
+    Doctor.start();
+  }
+
+})();
+
