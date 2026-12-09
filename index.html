@@ -1489,4 +1489,1097 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0c29" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Harshu AI Studio</title>
+  <style>
+    :root {
+      --bg-1: #090d16;
+      --bg-2: #111827;
+      --card: rgba(23, 31, 50, 0.92);
+      --card-soft: rgba(30, 41, 66, 0.75);
+      --border: rgba(139, 92, 246, 0.35);
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --grad-main: linear-gradient(135deg, #6366f1 0%, #ec4899 50%, #f59e0b 100%);
+      --grad-btn: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+      --grad-teal: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      --ok: #34d399;
+      --err: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.18), transparent 45%),
+        var(--bg-1);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+
+    html.app-mode body {
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Colourful Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--grad-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #c4b5fd, #fbcfe8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .badge.online { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+    .badge.offline { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+
+    .install-pill {
+      background: var(--grad-teal);
+      color: #042f2e;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Main Cards */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-banner {
+      background: var(--grad-main);
+      border-radius: 14px;
+      padding: 14px;
+      color: #fff;
+    }
+
+    .hero-banner h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .hero-banner p {
+      font-size: 12.5px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #c7d2fe;
+      margin-bottom: -6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    /* Quick Category Chips */
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(236, 72, 153, 0.35));
+      border-color: #f472b6;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.25);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--grad-btn);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-sec {
+      background: var(--card-soft);
+      border: 1px solid rgba(165, 180, 252, 0.25);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .btn-teal {
+      background: var(--grad-teal);
+      color: #042f2e;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .output-box {
+      background: linear-gradient(180deg, rgba(9, 13, 22, 0.9), rgba(17, 24, 39, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 92px;
+      color: #e0f2fe;
+    }
+
+    .msg {
+      font-size: 12.5px;
+      min-height: 16px;
+      color: var(--err);
+      font-weight: 600;
+    }
+
+    .msg.ok { color: var(--ok); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand-box">
+        <div class="logo-dot">H</div>
+        <div class="brand">
+          <h1>Harshu AI Studio</h1>
+          <span id="modeLabel">Chrome Web Mode</span>
+        </div>
+      </div>
+      <div class="badges">
+        <span id="netBadge" class="badge online">Online</span>
+        <button id="installBtn" class="badge install-pill hidden" type="button">+ Install App</button>
+      </div>
+    </div>
+
+    <!-- PIN Screen -->
+    <div id="pinScreen" class="card">
+      <div class="hero-banner">
+        <h2 id="pinTitle">Owner PIN</h2>
+        <p id="pinDesc">Is device ke liye apna Owner PIN enter karein.</p>
+      </div>
+
+      <label for="pinInput">Apna Owner PIN Likhein</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="4-8 digit PIN enter karein" />
+
+      <button id="unlockBtn" class="btn" type="button">Unlock Studio</button>
+      <button id="resetPinBtn" class="btn btn-sec" type="button">Reset PIN</button>
+      <div id="pinMsg" class="msg"></div>
+    </div>
+
+    <!-- Colourful Studio Dashboard -->
+    <div id="studioScreen" class="card hidden">
+      <div class="hero-banner">
+        <h2>Creator Studio Workspace</h2>
+        <p>Fast, colourful & offline-ready tools for your videos & Shorts.</p>
+      </div>
+
+      <label>Mode Chunein</label>
+      <div class="chips" id="chipGroup">
+        <button type="button" class="chip active" data-type="title">🔥 Viral Titles</button>
+        <button type="button" class="chip" data-type="hook">⚡ 2-Sec Hooks</button>
+        <button type="button" class="chip" data-type="desc">🎯 SEO Tags & Desc</button>
+        <button type="button" class="chip" data-type="joke">😂 Shorts Jokes</button>
+      </div>
+
+      <label for="topicInput">Topic / Idea Likhein</label>
+      <textarea id="topicInput" placeholder="Apna video topic ya funny idea likhein..."></textarea>
+
+      <div class="btn-row">
+        <button id="generateBtn" class="btn" type="button">Generate Magic</button>
+        <button id="copyBtn" class="btn btn-teal" type="button">Copy Output</button>
+      </div>
+
+      <div id="outputBox" class="output-box">Yahan aapka colourful studio output dikhega...</div>
+
+      <div class="btn-row">
+        <button id="lockBtn" class="btn btn-sec" type="button">Lock Studio</button>
+        <button id="clearBtn" class="btn btn-sec" type="button">Clear Box</button>
+      </div>
+      <div id="studioMsg" class="msg ok"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PIN_KEY = "harshu_studio_owner_pin_v1";
+      const DRAFT_KEY = "harshu_studio_last_draft_v1";
+
+      const pinScreen = document.getElementById("pinScreen");
+      const studioScreen = document.getElementById("studioScreen");
+      const pinTitle = document.getElementById("pinTitle");
+      const pinDesc = document.getElementById("pinDesc");
+      const pinInput = document.getElementById("pinInput");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const resetPinBtn = document.getElementById("resetPinBtn");
+      const pinMsg = document.getElementById("pinMsg");
+
+      const chipGroup = document.getElementById("chipGroup");
+      const topicInput = document.getElementById("topicInput");
+      const generateBtn = document.getElementById("generateBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const outputBox = document.getElementById("outputBox");
+      const lockBtn = document.getElementById("lockBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const studioMsg = document.getElementById("studioMsg");
+      const netBadge = document.getElementById("netBadge");
+      const modeLabel = document.getElementById("modeLabel");
+      const installBtn = document.getElementById("installBtn");
+
+      let selectedType = "title";
+
+      // Category Chip Switcher
+      chipGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        chipGroup.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        selectedType = btn.dataset.type;
+      });
+
+      // Browser vs Android App Mode
+      function detectMode() {
+        const isApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        document.documentElement.classList.toggle("app-mode", isApp);
+        modeLabel.textContent = isApp ? "Android App Mode" : "Chrome Web Mode";
+      }
+      detectMode();
+      window.addEventListener("resize", detectMode);
+
+      // Network Indicator
+      function updateNet() {
+        const on = navigator.onLine;
+        netBadge.textContent = on ? "Online" : "Offline";
+        netBadge.className = "badge " + (on ? "online" : "offline");
+      }
+      updateNet();
+      window.addEventListener("online", updateNet);
+      window.addEventListener("offline", updateNet);
+
+      // Dynamic PWA Manifest
+      try {
+        const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="256" y="325" font-size="250" font-family="Arial,sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">H</text></svg>';
+        const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+        const manifest = {
+          name: "Harshu AI Studio",
+          short_name: "Harshu Studio",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          background_color: "#090d16",
+          theme_color: "#090d16",
+          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      // Install Prompt
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove("hidden");
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+
+      // PIN Setup & Unlock
+      function refreshPinUI() {
+        const saved = localStorage.getItem(PIN_KEY);
+        if (!saved) {
+          pinTitle.textContent = "Set Owner PIN";
+          pinDesc.textContent = "Pehli baar apna 4-8 digit Owner PIN set karein.";
+          unlockBtn.textContent = "Set PIN & Open Studio";
+        } else {
+          pinTitle.textContent = "Owner PIN";
+          pinDesc.textContent = "Is device ke liye apna Owner PIN enter karein.";
+          unlockBtn.textContent = "Unlock Studio";
+        }
+      }
+      refreshPinUI();
+
+      unlockBtn.addEventListener("click", () => {
+        const val = (pinInput.value || "").trim();
+        if (val.length < 4) {
+          pinMsg.className = "msg";
+          pinMsg.textContent = "Kam se kam 4 digit ka PIN enter karein.";
+          return;
+        }
+        const saved = localStorage.getItem(PIN_KEY);
+        if (!saved) {
+          localStorage.setItem(PIN_KEY, val);
+          pinMsg.textContent = "";
+          openStudio();
+        } else if (val === saved) {
+          pinMsg.textContent = "";
+          openStudio();
+        } else {
+          pinMsg.className = "msg";
+          pinMsg.textContent = "Galat PIN hai. Dobara try karein.";
+        }
+      });
+
+      resetPinBtn.addEventListener("click", () => {
+        localStorage.removeItem(PIN_KEY);
+        pinInput.value = "";
+        pinMsg.className = "msg ok";
+        pinMsg.textContent = "PIN reset ho gaya. Ab naya PIN set karein.";
+        refreshPinUI();
+      });
+
+      function openStudio() {
+        pinScreen.classList.add("hidden");
+        studioScreen.classList.remove("hidden");
+        const last = localStorage.getItem(DRAFT_KEY);
+        if (last) outputBox.textContent = last;
+      }
+
+      lockBtn.addEventListener("click", () => {
+        pinInput.value = "";
+        studioScreen.classList.add("hidden");
+        pinScreen.classList.remove("hidden");
+      });
+
+      // Content Generator
+      generateBtn.addEventListener("click", () => {
+        const topic = (topicInput.value || "").trim() || "New Video";
+        let result = "";
+
+        if (selectedType === "title") {
+          result =
+            `1. ${topic} — Yeh Kya Ho Gaya?! 🔥\n` +
+            `2. ${topic} Full Highlights & Pro Tips 🚀\n` +
+            `3. ${topic} | Best Moments You Must See!`;
+        } else if (selectedType === "hook") {
+          result = `⚡ 2-Second Hook:\n"Agar aap ${topic} try karne wale ho, to pehle yeh ek secret zaroor dekh lena..."`;
+        } else if (selectedType === "desc") {
+          const cleanTag = topic.replace(/[^a-zA-Z0-9]/g, "") || "HarshuStudio";
+          result =
+            `${topic} ka fast aur detailed breakdown is video mein dekhein.\n\n` +
+            `Tags: #HarshuStudio #Shorts #Trending #${cleanTag}`;
+        } else if (selectedType === "joke") {
+          result = `😂 Shorts Punchline:\n"${topic} ka plan banaya tha 2 minute mein… aur tayyari karte-karte poora din nikal gaya!"`;
+        }
+
+        outputBox.textContent = result;
+        localStorage.setItem(DRAFT_KEY, result);
+        studioMsg.textContent = "Generated & saved!";
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(outputBox.textContent);
+          studioMsg.textContent = "Output copy ho gaya!";
+        } catch (e) {
+          studioMsg.textContent = "Copy karne ke liye text select karein.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        topicInput.value = "";
+        outputBox.textContent = "Yahan aapka colourful studio output dikhega...";
+        localStorage.removeItem(DRAFT_KEY);
+        studioMsg.textContent = "Cleared!";
+      });
+    })();
+  </script>
+</body>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0c29" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Harshu AI Studio</title>
+  <style>
+    :root {
+      --bg-1: #090d16;
+      --bg-2: #111827;
+      --card: rgba(23, 31, 50, 0.92);
+      --card-soft: rgba(30, 41, 66, 0.75);
+      --border: rgba(139, 92, 246, 0.35);
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --grad-main: linear-gradient(135deg, #6366f1 0%, #ec4899 50%, #f59e0b 100%);
+      --grad-btn: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+      --grad-teal: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      --ok: #34d399;
+      --err: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.18), transparent 45%),
+        var(--bg-1);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+
+    html.app-mode body {
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Colourful Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--grad-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #c4b5fd, #fbcfe8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .badge.online { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+    .badge.offline { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+
+    .install-pill {
+      background: var(--grad-teal);
+      color: #042f2e;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Main Cards */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-banner {
+      background: var(--grad-main);
+      border-radius: 14px;
+      padding: 14px;
+      color: #fff;
+    }
+
+    .hero-banner h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .hero-banner p {
+      font-size: 12.5px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #c7d2fe;
+      margin-bottom: -6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    /* Quick Category Chips */
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(236, 72, 153, 0.35));
+      border-color: #f472b6;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.25);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--grad-btn);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-sec {
+      background: var(--card-soft);
+      border: 1px solid rgba(165, 180, 252, 0.25);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .btn-teal {
+      background: var(--grad-teal);
+      color: #042f2e;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .output-box {
+      background: linear-gradient(180deg, rgba(9, 13, 22, 0.9), rgba(17, 24, 39, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 92px;
+      color: #e0f2fe;
+    }
+
+    .msg {
+      font-size: 12.5px;
+      min-height: 16px;
+      color: var(--err);
+      font-weight: 600;
+    }
+
+    .msg.ok { color: var(--ok); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand-box">
+        <div class="logo-dot">H</div>
+        <div class="brand">
+          <h1>Harshu AI Studio</h1>
+          <span id="modeLabel">Chrome Web Mode</span>
+        </div>
+      </div>
+      <div class="badges">
+        <span id="netBadge" class="badge online">Online</span>
+        <button id="installBtn" class="badge install-pill hidden" type="button">+ Install App</button>
+      </div>
+    </div>
+
+    <!-- PIN Screen -->
+    <div id="pinScreen" class="card">
+      <div class="hero-banner">
+        <h2 id="pinTitle">Owner PIN</h2>
+        <p id="pinDesc">Is device ke liye apna Owner PIN enter karein.</p>
+      </div>
+
+      <label for="pinInput">Apna Owner PIN Likhein</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="4-8 digit PIN enter karein" />
+
+      <button id="unlockBtn" class="btn" type="button">Unlock Studio</button>
+      <button id="resetPinBtn" class="btn btn-sec" type="button">Reset PIN</button>
+      <div id="pinMsg" class="msg"></div>
+    </div>
+
+    <!-- Colourful Studio Dashboard -->
+    <div id="studioScreen" class="card hidden">
+      <div class="hero-banner">
+        <h2>Creator Studio Workspace</h2>
+        <p>Fast, colourful & offline-ready tools for your videos & Shorts.</p>
+      </div>
+
+      <label>Mode Chunein</label>
+      <div class="chips" id="chipGroup">
+        <button type="button" class="chip active" data-type="title">🔥 Viral Titles</button>
+        <button type="button" class="chip" data-type="hook">⚡ 2-Sec Hooks</button>
+        <button type="button" class="chip" data-type="desc">🎯 SEO Tags & Desc</button>
+        <button type="button" class="chip" data-type="joke">😂 Shorts Jokes</button>
+      </div>
+
+      <label for="topicInput">Topic / Idea Likhein</label>
+      <textarea id="topicInput" placeholder="Apna video topic ya funny idea likhein..."></textarea>
+
+      <div class="btn-row">
+        <button id="generateBtn" class="btn" type="button">Generate Magic</button>
+        <button id="copyBtn" class="btn btn-teal" type="button">Copy Output</button>
+      </div>
+
+      <div id="outputBox" class="output-box">Yahan aapka colourful studio output dikhega...</div>
+
+      <div class="btn-row">
+        <button id="lockBtn" class="btn btn-sec" type="button">Lock Studio</button>
+        <button id="clearBtn" class="btn btn-sec" type="button">Clear Box</button>
+      </div>
+      <div id="studioMsg" class="msg ok"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PIN_KEY = "harshu_studio_owner_pin_v1";
+      const DRAFT_KEY = "harshu_studio_last_draft_v1";
+
+      const pinScreen = document.getElementById("pinScreen");
+      const studioScreen = document.getElementById("studioScreen");
+      const pinTitle = document.getElementById("pinTitle");
+      const pinDesc = document.getElementById("pinDesc");
+      const pinInput = document.getElementById("pinInput");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const resetPinBtn = document.getElementById("resetPinBtn");
+      const pinMsg = document.getElementById("pinMsg");
+
+      const chipGroup = document.getElementById("chipGroup");
+      const topicInput = document.getElementById("topicInput");
+      const generateBtn = document.getElementById("generateBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const outputBox = document.getElementById("outputBox");
+      const lockBtn = document.getElementById("lockBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const studioMsg = document.getElementById("studioMsg");
+      const netBadge = document.getElementById("netBadge");
+      const modeLabel = document.getElementById("modeLabel");
+      const installBtn = document.getElementById("installBtn");
+
+      let selectedType = "title";
+
+      // Category Chip Switcher
+      chipGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        chipGroup.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        selectedType = btn.dataset.type;
+      });
+
+      // Browser vs Android App Mode
+      function detectMode() {
+        const isApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        document.documentElement.classList.toggle("app-mode", isApp);
+        modeLabel.textContent = isApp ? "Android App Mode" : "Chrome Web Mode";
+      }
+      detectMode();
+      window.addEventListener("resize", detectMode);
+
+      // Network Indicator
+      function updateNet() {
+        const on = navigator.onLine;
+        netBadge.textContent = on ? "Online" : "Offline";
+        netBadge.className = "badge " + (on ? "online" : "offline");
+      }
+      updateNet();
+      window.addEventListener("online", updateNet);
+      window.addEventListener("offline", updateNet);
+
+      // Dynamic PWA Manifest
+      try {
+        const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="256" y="325" font-size="250" font-family="Arial,sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">H</text></svg>';
+        const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+        const manifest = {
+          name: "Harshu AI Studio",
+          short_name: "Harshu Studio",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          background_color: "#090d16",
+          theme_color: "#090d16",
+          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      // Install Prompt
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove("hidden");
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+
+      // PIN Setup & Unlock
+      function refreshPinUI() {
+        const saved = localStorage.getItem(PIN_KEY);
+        if (!saved) {
+          pinTitle.textContent = "Set Owner PIN";
+          pinDesc.textContent = "Pehli baar apna 4-8 digit Owner PIN set karein.";
+          unlockBtn.textContent = "Set PIN & Open Studio";
+        } else {
+          pinTitle.textContent = "Owner PIN";
+          pinDesc.textContent = "Is device ke liye apna Owner PIN enter karein.";
+          unlockBtn.textContent = "Unlock Studio";
+        }
+      }
+      refreshPinUI();
+
+      unlockBtn.addEventListener("click", () => {
+        const val = (pinInput.value || "").trim();
+        if (val.length < 4) {
+          pinMsg.className = "msg";
+          pinMsg.textContent = "Kam se kam 4 digit ka PIN enter karein.";
+          return;
+        }
+        const saved = localStorage.getItem(PIN_KEY);
+        if (!saved) {
+          localStorage.setItem(PIN_KEY, val);
+          pinMsg.textContent = "";
+          openStudio();
+        } else if (val === saved) {
+          pinMsg.textContent = "";
+          openStudio();
+        } else {
+          pinMsg.className = "msg";
+          pinMsg.textContent = "Galat PIN hai. Dobara try karein.";
+        }
+      });
+
+      resetPinBtn.addEventListener("click", () => {
+        localStorage.removeItem(PIN_KEY);
+        pinInput.value = "";
+        pinMsg.className = "msg ok";
+        pinMsg.textContent = "PIN reset ho gaya. Ab naya PIN set karein.";
+        refreshPinUI();
+      });
+
+      function openStudio() {
+        pinScreen.classList.add("hidden");
+        studioScreen.classList.remove("hidden");
+        const last = localStorage.getItem(DRAFT_KEY);
+        if (last) outputBox.textContent = last;
+      }
+
+      lockBtn.addEventListener("click", () => {
+        pinInput.value = "";
+        studioScreen.classList.add("hidden");
+        pinScreen.classList.remove("hidden");
+      });
+
+      // Content Generator
+      generateBtn.addEventListener("click", () => {
+        const topic = (topicInput.value || "").trim() || "New Video";
+        let result = "";
+
+        if (selectedType === "title") {
+          result =
+            `1. ${topic} — Yeh Kya Ho Gaya?! 🔥\n` +
+            `2. ${topic} Full Highlights & Pro Tips 🚀\n` +
+            `3. ${topic} | Best Moments You Must See!`;
+        } else if (selectedType === "hook") {
+          result = `⚡ 2-Second Hook:\n"Agar aap ${topic} try karne wale ho, to pehle yeh ek secret zaroor dekh lena..."`;
+        } else if (selectedType === "desc") {
+          const cleanTag = topic.replace(/[^a-zA-Z0-9]/g, "") || "HarshuStudio";
+          result =
+            `${topic} ka fast aur detailed breakdown is video mein dekhein.\n\n` +
+            `Tags: #HarshuStudio #Shorts #Trending #${cleanTag}`;
+        } else if (selectedType === "joke") {
+          result = `😂 Shorts Punchline:\n"${topic} ka plan banaya tha 2 minute mein… aur tayyari karte-karte poora din nikal gaya!"`;
+        }
+
+        outputBox.textContent = result;
+        localStorage.setItem(DRAFT_KEY, result);
+        studioMsg.textContent = "Generated & saved!";
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(outputBox.textContent);
+          studioMsg.textContent = "Output copy ho gaya!";
+        } catch (e) {
+          studioMsg.textContent = "Copy karne ke liye text select karein.";
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        topicInput.value = "";
+        outputBox.textContent = "Yahan aapka colourful studio output dikhega...";
+        localStorage.removeItem(DRAFT_KEY);
+        studioMsg.textContent = "Cleared!";
+      });
+    })();
+  </script>
+</body>
+</html>
 
