@@ -3139,4 +3139,86 @@
   }
 })();
 </script>
+<script>
+(function () {
+  function keepOnlyOnePinBox() {
+    const cards = Array.from(document.querySelectorAll("div, section, form"));
+    const pinCards = cards.filter((el) => {
+      const text = (el.innerText || "").toLowerCase();
+      const hasPinInput = !!el.querySelector('input[type="password"], input[inputmode="numeric"]');
+      const isPinCard = text.includes("pin") && (hasPinInput || text.includes("unlock studio") || text.includes("reset pin"));
+      const hasNestedPinCard = cards.some((other) => {
+        if (other === el || !el.contains(other)) return false;
+        const t = (other.innerText || "").toLowerCase();
+        return t.includes("pin") && (t.includes("unlock studio") || t.includes("reset pin") || !!other.querySelector("input"));
+      });
+      return isPinCard && !hasNestedPinCard;
+    });
+
+    if (pinCards.length > 1) {
+      // Pehla (main) box rakhein, baaki duplicate PIN boxes hata dein
+      pinCards.slice(1).forEach((dup) => {
+        dup.style.setProperty("display", "none", "important");
+      });
+    }
+  }
+
+  keepOnlyOnePinBox();
+  window.addEventListener("load", keepOnlyOnePinBox);
+  setInterval(keepOnlyOnePinBox, 500);
+})();
+</script>
+<script>
+(function () {
+  function removeExtraPinCard() {
+    const candidates = Array.from(document.querySelectorAll("div, section, form, article")).filter((el) => {
+      if (el.tagName === "BODY" || el.classList.contains("wrap")) return false;
+      const txt = (el.innerText || "").toLowerCase();
+      const hasPin =
+        txt.includes("unlock studio") ||
+        txt.includes("set owner pin") ||
+        txt.includes("private owner access") ||
+        txt.includes("pin dobara likhein") ||
+        txt.includes("reset pin") ||
+        !!el.querySelector('input[type="password"], input[inputmode="numeric"]');
+
+      if (!hasPin) return false;
+
+      // Agar andar koi aur PIN card hai to bahari container ko skip karein
+      const hasInnerPin = Array.from(el.querySelectorAll("div, section, form, article")).some((child) => {
+        if (child === el || !el.contains(child)) return false;
+        const cTxt = (child.innerText || "").toLowerCase();
+        return (
+          cTxt.includes("unlock studio") ||
+          cTxt.includes("set owner pin") ||
+          cTxt.includes("private owner access") ||
+          cTxt.includes("reset pin") ||
+          !!child.querySelector('input[type="password"], input[inputmode="numeric"]')
+        );
+      });
+
+      return !hasInnerPin;
+    });
+
+    // Pehla PIN card rakhein, baaki sab extra PIN cards hata dein
+    if (candidates.length > 1) {
+      candidates.slice(1).forEach((extra) => {
+        extra.style.setProperty("display", "none", "important");
+        extra.style.setProperty("visibility", "hidden", "important");
+        extra.style.setProperty("width", "0px", "important");
+        extra.style.setProperty("height", "0px", "important");
+        extra.style.setProperty("margin", "0px", "important");
+        extra.style.setProperty("padding", "0px", "important");
+        extra.style.setProperty("overflow", "hidden", "important");
+        try { extra.remove(); } catch (e) {}
+      });
+    }
+  }
+
+  removeExtraPinCard();
+  document.addEventListener("DOMContentLoaded", removeExtraPinCard);
+  window.addEventListener("load", removeExtraPinCard);
+  setInterval(removeExtraPinCard, 300);
+})();
+</script>
 
