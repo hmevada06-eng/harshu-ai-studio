@@ -2741,4 +2741,209 @@
   setInterval(fixHarshuScreen, 350);
 })();
 </script>
+<script>
+(function () {
+  function nuclearHardReset() {
+    // 1. Purane saare duplicate styles aur body elements ko saaf karein
+    document.body.innerHTML = "";
+    document.body.style.cssText = `
+      margin: 0;
+      padding: 16px;
+      min-height: 100dvh;
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 15% 15%, rgba(99,102,241,0.28), transparent 42%),
+                  radial-gradient(circle at 85% 20%, rgba(236,72,153,0.25), transparent 45%),
+                  #090d16;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    `;
+
+    const isApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const modeText = isApp ? "Android App Mode" : "Chrome Web Mode";
+    const netText = navigator.onLine ? "Online" : "Offline";
+    const netColor = navigator.onLine ? "#34d399" : "#fbbf24";
+
+    // 2. Sirf EK clean header + EK working PIN/Studio app inject karein
+    document.body.innerHTML = `
+      <div id="harshuCleanRoot" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;">
+        <!-- Single Top Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#131b2e;border:1px solid rgba(139,92,246,0.4);border-radius:18px;padding:12px 15px;box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;">H</div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:#fff;">Harshu AI Studio</div>
+              <div style="font-size:11px;color:#a5b4fc;">${modeText}</div>
+            </div>
+          </div>
+          <span style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:#1b2640;border:1px solid rgba(52,211,153,0.4);color:${netColor};">${netText}</span>
+        </div>
+
+        <!-- Single PIN Card -->
+        <div id="hPinCard" style="background:#131b2e;border:1px solid rgba(139,92,246,0.4);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 32px rgba(0,0,0,0.45);">
+          <div style="background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b);border-radius:14px;padding:14px;color:#fff;">
+            <div id="hPinHeading" style="font-size:18px;font-weight:800;">Owner PIN</div>
+            <div id="hPinSub" style="font-size:12.5px;opacity:0.95;margin-top:2px;">Is device ke liye apna 4-8 digit PIN enter karein.</div>
+          </div>
+
+          <label style="font-size:12px;font-weight:600;color:#c7d2fe;">Apna Owner PIN Likhein</label>
+          <input id="hPinField" type="password" inputmode="numeric" maxlength="8" placeholder="4-8 digit PIN enter karein"
+            style="width:100%;box-sizing:border-box;background:#090d16;color:#fff;border:1px solid rgba(139,92,246,0.45);border-radius:12px;padding:13px;font-size:16px;outline:none;" />
+
+          <button id="hUnlockBtn" type="button"
+            style="width:100%;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);cursor:pointer;">
+            Unlock Studio
+          </button>
+
+          <button id="hResetBtn" type="button"
+            style="width:100%;border:1px solid rgba(165,180,252,0.25);border-radius:12px;padding:12px;font-size:14px;font-weight:600;color:#e2e8f0;background:#1b2640;cursor:pointer;">
+            Reset PIN
+          </button>
+
+          <div id="hPinStatus" style="font-size:12.5px;font-weight:600;color:#34d399;min-height:16px;"></div>
+        </div>
+
+        <!-- Single Studio Dashboard -->
+        <div id="hStudioCard" style="display:none;background:#131b2e;border:1px solid rgba(139,92,246,0.4);border-radius:20px;padding:18px;flex-direction:column;gap:12px;box-shadow:0 14px 32px rgba(0,0,0,0.45);">
+          <div style="background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b);border-radius:14px;padding:14px;color:#fff;">
+            <div style="font-size:18px;font-weight:800;">Creator Studio Workspace</div>
+            <div style="font-size:12.5px;opacity:0.95;">Fast & colourful workspace for YouTube & Shorts.</div>
+          </div>
+
+          <select id="hCatSelect" style="width:100%;box-sizing:border-box;background:#090d16;color:#fff;border:1px solid rgba(139,92,246,0.45);border-radius:12px;padding:12px;font-size:14px;">
+            <option value="title">🔥 Viral YouTube / Shorts Titles</option>
+            <option value="hook">⚡ 2-Second Video Hook</option>
+            <option value="desc">🎯 SEO Description + Tags</option>
+            <option value="joke">😂 Clean Shorts Punchline</option>
+          </select>
+
+          <textarea id="hTopicBox" placeholder="Apna video topic ya idea likhein..."
+            style="width:100%;box-sizing:border-box;min-height:88px;background:#090d16;color:#fff;border:1px solid rgba(139,92,246,0.45);border-radius:12px;padding:12px;font-size:14px;resize:vertical;"></textarea>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button id="hGenBtn" type="button" style="border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);cursor:pointer;">Generate</button>
+            <button id="hCopyBtn" type="button" style="border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;color:#042f2e;background:linear-gradient(135deg,#06b6d4,#10b981);cursor:pointer;">Copy Text</button>
+          </div>
+
+          <div id="hOutBox" style="background:#090d16;border:1px solid rgba(56,189,248,0.4);border-radius:12px;padding:12px;font-size:14px;white-space:pre-wrap;min-height:85px;color:#e0f2fe;">Yahan aapka generated output dikhega...</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button id="hLockBtn" type="button" style="border:1px solid rgba(165,180,252,0.25);border-radius:12px;padding:11px;font-size:13px;font-weight:600;color:#fff;background:#1b2640;cursor:pointer;">Lock Studio</button>
+            <button id="hClearBtn" type="button" style="border:1px solid rgba(165,180,252,0.25);border-radius:12px;padding:11px;font-size:13px;font-weight:600;color:#fff;background:#1b2640;cursor:pointer;">Clear</button>
+          </div>
+          <div id="hStudioStatus" style="font-size:12px;font-weight:600;color:#34d399;min-height:16px;"></div>
+        </div>
+      </div>
+    `;
+
+    // 3. Working Logic Attach Karein
+    const KEY = "harshu_clean_pin_v1";
+    const pinCard = document.getElementById("hPinCard");
+    const studioCard = document.getElementById("hStudioCard");
+    const pinHeading = document.getElementById("hPinHeading");
+    const pinSub = document.getElementById("hPinSub");
+    const pinField = document.getElementById("hPinField");
+    const unlockBtn = document.getElementById("hUnlockBtn");
+    const resetBtn = document.getElementById("hResetBtn");
+    const pinStatus = document.getElementById("hPinStatus");
+
+    function syncPinText() {
+      const saved = localStorage.getItem(KEY);
+      if (!saved) {
+        pinHeading.textContent = "Set Owner PIN";
+        pinSub.textContent = "Pehli baar ke liye 4-8 digit ka Owner PIN set karein.";
+        unlockBtn.textContent = "Set PIN & Open Studio";
+      } else {
+        pinHeading.textContent = "Owner PIN";
+        pinSub.textContent = "Is device ke liye apna Owner PIN enter karein.";
+        unlockBtn.textContent = "Unlock Studio";
+      }
+    }
+    syncPinText();
+
+    unlockBtn.onclick = function () {
+      const val = (pinField.value || "").trim();
+      if (val.length < 4) {
+        pinStatus.style.color = "#fb7185";
+        pinStatus.textContent = "Kam se kam 4 digit ka PIN likhein.";
+        return;
+      }
+      const saved = localStorage.getItem(KEY);
+      if (!saved) {
+        localStorage.setItem(KEY, val);
+        pinStatus.textContent = "";
+        pinCard.style.display = "none";
+        studioCard.style.display = "flex";
+      } else if (val === saved) {
+        pinStatus.textContent = "";
+        pinCard.style.display = "none";
+        studioCard.style.display = "flex";
+      } else {
+        pinStatus.style.color = "#fb7185";
+        pinStatus.textContent = "Galat PIN hai. Dobara try karein.";
+      }
+    };
+
+    resetBtn.onclick = function () {
+      localStorage.removeItem(KEY);
+      pinField.value = "";
+      pinStatus.style.color = "#34d399";
+      pinStatus.textContent = "PIN reset ho gaya. Naya PIN set karein.";
+      syncPinText();
+    };
+
+    document.getElementById("hLockBtn").onclick = function () {
+      pinField.value = "";
+      studioCard.style.display = "none";
+      pinCard.style.display = "flex";
+    };
+
+    document.getElementById("hGenBtn").onclick = function () {
+      const topic = (document.getElementById("hTopicBox").value || "").trim() || "New Video";
+      const cat = document.getElementById("hCatSelect").value;
+      let out = "";
+      if (cat === "title") {
+        out = `1. ${topic} — Yeh Kya Ho Gaya?! 🔥\n2. ${topic} Full Highlights & Tips 🚀\n3. ${topic} | Best Moments You Must See!`;
+      } else if (cat === "hook") {
+        out = `⚡ 2-Second Hook:\n"Agar aap ${topic} try karne wale ho, to pehle yeh secret zaroor dekh lena..."`;
+      } else if (cat === "desc") {
+        out = `${topic} ka fast breakdown is video mein dekhein.\n\nTags: #HarshuStudio #Shorts #Trending #${topic.replace(/[^a-zA-Z0-9]/g, "") || "Creator"}`;
+      } else {
+        out = `😂 Shorts Punchline:\n"${topic} ka plan banaya tha 2 minute mein… aur tayyari karte-karte poora din nikal gaya!"`;
+      }
+      document.getElementById("hOutBox").textContent = out;
+      document.getElementById("hStudioStatus").textContent = "Ready!";
+    };
+
+    document.getElementById("hCopyBtn").onclick = async function () {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("hOutBox").textContent);
+        document.getElementById("hStudioStatus").textContent = "Copied!";
+      } catch (e) {
+        document.getElementById("hStudioStatus").textContent = "Text select karke copy karein.";
+      }
+    };
+
+    document.getElementById("hClearBtn").onclick = function () {
+      document.getElementById("hTopicBox").value = "";
+      document.getElementById("hOutBox").textContent = "Yahan aapka generated output dikhega...";
+      document.getElementById("hStudioStatus").textContent = "Cleared!";
+    };
+  }
+
+  // Run immediately & block any late old scripts from adding duplicate boxes
+  if (document.body) nuclearHardReset();
+  window.addEventListener("DOMContentLoaded", nuclearHardReset);
+  window.addEventListener("load", nuclearHardReset);
+  setInterval(function () {
+    if (document.body && document.body.children.length !== 1 || !document.getElementById("harshuCleanRoot")) {
+      nuclearHardReset();
+    }
+  }, 400);
+})();
+</script>
 
