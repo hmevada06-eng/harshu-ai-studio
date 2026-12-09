@@ -5675,3 +5675,94 @@ form button{border:0;border-radius:14px;padding:0 18px;font-weight:700;backgroun
   </script>
 </body>
 </html>
+<script>
+  // aapka HarshDoctor code yahan
+</script>
+<div id="harshDoctor"></div>
+<div id="harshDoctorResults"></div>
+
+<script>
+const HarshDoctor = {
+  running: false,
+  errors: [],
+
+  report(message, type = "info") {
+    this.errors.push({
+      type,
+      message,
+      time: new Date().toLocaleTimeString()
+    });
+    this.render();
+  },
+
+  checkDuplicateIDs() {
+    const ids = {};
+    document.querySelectorAll("[id]").forEach(el => {
+      if (ids[el.id]) this.report("Duplicate ID: " + el.id, "error");
+      ids[el.id] = true;
+    });
+  },
+
+  checkApp() {
+    ["harshDoctorResults"].forEach(id => {
+      if (!document.getElementById(id)) {
+        this.report("Missing element: " + id, "error");
+      }
+    });
+  },
+
+  checkStorage() {
+    try {
+      const key = "__harsh_doctor_test__";
+      localStorage.setItem(key, "ok");
+      localStorage.removeItem(key);
+      this.report("Local storage working.", "success");
+    } catch (error) {
+      this.report("Storage unavailable: " + error.message, "error");
+    }
+  },
+
+  checkPerformance() {
+    const memory = performance.memory;
+    if (memory) {
+      const used = (memory.usedJSHeapSize / 1048576).toFixed(1);
+      this.report("JS memory usage: " + used + " MB", "info");
+    }
+    this.report("Page loading check completed.", "success");
+  },
+
+  diagnose() {
+    if (this.running) return;
+    this.running = true;
+    this.errors = [];
+    this.report("HARSH AI Doctor started.", "info");
+    this.checkDuplicateIDs();
+    this.checkApp();
+    this.checkStorage();
+    this.checkPerformance();
+    this.report("Diagnosis complete. Review detected issues.", "success");
+    this.running = false;
+  },
+
+  repair() {
+    document.querySelectorAll(".loading-spinner[data-stuck='true']")
+      .forEach(el => el.remove());
+    document.querySelectorAll("button[data-temporary-disabled='true']")
+      .forEach(el => { el.disabled = false; });
+    this.report("Safe UI cleanup completed. Other errors need diagnosis.", "success");
+  },
+
+  render() {
+    const output = document.getElementById("harshDoctorResults");
+    if (!output) return;
+    output.replaceChildren();
+    this.errors.forEach(item => {
+      const row = document.createElement("p");
+      row.textContent = "[" + item.type.toUpperCase() + "] " + item.time + " - " + item.message;
+      output.appendChild(row);
+    });
+  }
+};
+
+window.addEventListener("load", () => HarshDoctor.diagnose());
+</script>
