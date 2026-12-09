@@ -2582,4 +2582,81 @@
   </script>
 </body>
 </html>
+<script>
+(function () {
+  function keepOnlyOnePinBox() {
+    const cards = Array.from(document.querySelectorAll("div, section, form"));
+    const pinCards = cards.filter((el) => {
+      const text = (el.innerText || "").toLowerCase();
+      const hasPinInput = !!el.querySelector('input[type="password"], input[inputmode="numeric"]');
+      const isPinCard = text.includes("pin") && (hasPinInput || text.includes("unlock studio") || text.includes("reset pin"));
+      const hasNestedPinCard = cards.some((other) => {
+        if (other === el || !el.contains(other)) return false;
+        const t = (other.innerText || "").toLowerCase();
+        return t.includes("pin") && (t.includes("unlock studio") || t.includes("reset pin") || !!other.querySelector("input"));
+      });
+      return isPinCard && !hasNestedPinCard;
+    });
 
+    if (pinCards.length > 1) {
+      // Pehla (main) box rakhein, baaki duplicate PIN boxes hata dein
+      pinCards.slice(1).forEach((dup) => {
+        dup.style.setProperty("display", "none", "important");
+      });
+    }
+  }
+
+  keepOnlyOnePinBox();
+  window.addEventListener("load", keepOnlyOnePinBox);
+  setInterval(keepOnlyOnePinBox, 500);
+})();
+</script>
+<script>
+(function () {
+  function forceSinglePinBox() {
+    const all = Array.from(document.querySelectorAll("div, section, form, article, aside"));
+
+    // Har aise container ko dhoondein jisme PIN input ya "Unlock Studio" / "Set PIN & Open Studio" / "Reset PIN" hai
+    const pinContainers = all.filter((el) => {
+      const txt = (el.innerText || "").toLowerCase();
+      const hasInput = !!el.querySelector("input");
+      const mentionsPin = txt.includes("pin");
+      const mentionsAction =
+        txt.includes("unlock studio") ||
+        txt.includes("set pin") ||
+        txt.includes("reset pin") ||
+        txt.includes("owner pin");
+
+      if (!mentionsPin || (!hasInput && !mentionsAction)) return false;
+
+      // Bahut bada wrapper (jaise poora body/wrap) exclude karein
+      if (el.tagName === "BODY" || el.classList.contains("wrap")) return false;
+
+      // Agar iske andar already ek aur matching PIN container hai, to outer wrapper ko skip karein
+      const hasInnerMatch = all.some((child) => {
+        if (child === el || !el.contains(child)) return false;
+        const cTxt = (child.innerText || "").toLowerCase();
+        return cTxt.includes("pin") && (!!child.querySelector("input") || cTxt.includes("reset pin") || cTxt.includes("unlock studio"));
+      });
+
+      return !hasInnerMatch;
+    });
+
+    // Sirf pehla (sabse upar waala) PIN box dikhne dein, baaki sab ko hard-hide/remove karein
+    if (pinContainers.length > 1) {
+      pinContainers.slice(1).forEach((extraBox) => {
+        extraBox.style.setProperty("display", "none", "important");
+        extraBox.style.setProperty("visibility", "hidden", "important");
+        extraBox.style.setProperty("height", "0px", "important");
+        extraBox.style.setProperty("overflow", "hidden", "important");
+        extraBox.style.setProperty("pointer-events", "none", "important");
+      });
+    }
+  }
+
+  forceSinglePinBox();
+  document.addEventListener("DOMContentLoaded", forceSinglePinBox);
+  window.addEventListener("load", forceSinglePinBox);
+  setInterval(forceSinglePinBox, 400);
+})();
+</script>
