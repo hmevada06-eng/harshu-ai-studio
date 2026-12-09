@@ -3293,6 +3293,30 @@
       color: #ffffff;
       box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35);
     }
+    <script>
+(function () {
+  function stopHangAndCleanOnce() {
+    // Purane heavy intervals agar window par set hain to clear karne ki koshish
+    if (window.__harshuCleanTimer) {
+      clearInterval(window.__harshuCleanTimer);
+      window.__harshuCleanTimer = null;
+    }
 
-    .
+    // Sirf ek baar leftover duplicate bars/boxes hide karein (heavy DOM scan nahi)
+    const headers = document.querySelectorAll(".topbar, header");
+    if (headers.length > 1) {
+      for (let i = 1; i < headers.length; i++) {
+        headers[i].style.display = "none";
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", stopHangAndCleanOnce, { once: true });
+  } else {
+    stopHangAndCleanOnce();
+  }
+})();
+</script>
+
 
