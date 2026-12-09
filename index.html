@@ -2946,4 +2946,197 @@
   }, 400);
 })();
 </script>
+<script>
+(function () {
+  const LOCK_ID = "harshu_ultra_hard_app";
+  const PIN_STORAGE = "harshu_ultra_pin_v2";
+
+  function buildCleanUI() {
+    if (!document.body) return;
+    if (document.getElementById(LOCK_ID)) return;
+
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    const modeLabel = isStandalone ? "Android App Mode" : "Chrome Web Mode";
+    const netLabel = navigator.onLine ? "Online" : "Offline";
+
+    // Purane saare elements hatayein
+    while (document.body.firstChild) {
+      document.body.removeChild(document.body.firstChild);
+    }
+
+    document.body.setAttribute(
+      "style",
+      "margin:0!important;padding:16px!important;min-height:100dvh!important;width:100%!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;background:radial-gradient(circle at 20% 15%,rgba(99,102,241,0.3),transparent 42%),radial-gradient(circle at 80% 20%,rgba(236,72,153,0.25),transparent 45%),#090d16!important;color:#f8fafc!important;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important;"
+    );
+
+    const root = document.createElement("div");
+    root.id = LOCK_ID;
+    root.setAttribute(
+      "style",
+      "width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px;"
+    );
+
+    root.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#131b2e;border:1px solid rgba(139,92,246,0.45);border-radius:18px;padding:12px 15px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#fff;">H</div>
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#fff;">Harshu AI Studio</div>
+            <div style="font-size:11px;color:#a5b4fc;">${modeLabel}</div>
+          </div>
+        </div>
+        <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#1b2640;color:#34d399;border:1px solid rgba(52,211,153,0.4);">${netLabel}</span>
+      </div>
+
+      <div id="uhPinBox" style="background:#131b2e;border:1px solid rgba(139,92,246,0.45);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+        <div style="background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b);border-radius:14px;padding:14px;color:#fff;">
+          <div id="uhPinTitle" style="font-size:18px;font-weight:800;">Owner PIN</div>
+          <div id="uhPinDesc" style="font-size:12.5px;opacity:0.95;margin-top:2px;">Apna 4-8 digit PIN enter karein.</div>
+        </div>
+
+        <input id="uhPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN enter karein"
+          style="width:100%;box-sizing:border-box;background:#090d16;color:#fff;border:1px solid rgba(139,92,246,0.5);border-radius:12px;padding:13px;font-size:16px;outline:none;" />
+
+        <button id="uhUnlockBtn" type="button"
+          style="width:100%;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);cursor:pointer;">
+          Unlock Studio
+        </button>
+
+        <button id="uhResetBtn" type="button"
+          style="width:100%;border:1px solid rgba(165,180,252,0.25);border-radius:12px;padding:11px;font-size:13px;font-weight:600;color:#e2e8f0;background:#1b2640;cursor:pointer;">
+          Reset PIN
+        </button>
+
+        <div id="uhPinMsg" style="font-size:12px;font-weight:600;color:#34d399;min-height:16px;"></div>
+      </div>
+
+      <div id="uhStudioBox" style="display:none;background:#131b2e;border:1px solid rgba(139,92,246,0.45);border-radius:20px;padding:18px;flex-direction:column;gap:12px;">
+        <div style="background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b);border-radius:14px;padding:14px;color:#fff;">
+          <div style="font-size:18px;font-weight:800;">Harshu Studio Active</div>
+          <div style="font-size:12.5px;opacity:0.95;">Fast Creator Generator</div>
+        </div>
+
+        <select id="uhType" style="width:100%;box-sizing:border-box;background:#090d16;color:#fff;border:1px solid rgba(139,92,246,0.5);border-radius:12px;padding:12px;font-size:14px;">
+          <option value="title">🔥 Viral Titles</option>
+          <option value="hook">⚡ 2-Sec Hook</option>
+          <option value="desc">🎯 Description + Tags</option>
+          <option value="joke">😂 Shorts Punchline</option>
+        </select>
+
+        <textarea id="uhTopic" placeholder="Topic likhein..."
+          style="width:100%;box-sizing:border-box;min-height:84px;background:#090d16;color:#fff;border:1px solid rgba(139,92,246,0.5);border-radius:12px;padding:12px;font-size:14px;"></textarea>
+
+        <button id="uhGenBtn" type="button"
+          style="width:100%;border:none;border-radius:12px;padding:12px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);cursor:pointer;">
+          Generate
+        </button>
+
+        <div id="uhOut" style="background:#090d16;border:1px solid rgba(56,189,248,0.4);border-radius:12px;padding:12px;font-size:14px;white-space:pre-wrap;min-height:80px;color:#e0f2fe;">Output yahan aayega...</div>
+
+        <button id="uhLockBtn" type="button"
+          style="width:100%;border:1px solid rgba(165,180,252,0.25);border-radius:12px;padding:11px;font-size:13px;font-weight:600;color:#fff;background:#1b2640;cursor:pointer;">
+          Lock
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(root);
+
+    const pinBox = document.getElementById("uhPinBox");
+    const studioBox = document.getElementById("uhStudioBox");
+    const pinTitle = document.getElementById("uhPinTitle");
+    const pinDesc = document.getElementById("uhPinDesc");
+    const pinInput = document.getElementById("uhPinInput");
+    const unlockBtn = document.getElementById("uhUnlockBtn");
+    const resetBtn = document.getElementById("uhResetBtn");
+    const pinMsg = document.getElementById("uhPinMsg");
+
+    function syncPin() {
+      const saved = localStorage.getItem(PIN_STORAGE);
+      if (!saved) {
+        pinTitle.textContent = "Set Owner PIN";
+        pinDesc.textContent = "Pehli baar 4-8 digit PIN set karein.";
+        unlockBtn.textContent = "Set PIN & Open Studio";
+      } else {
+        pinTitle.textContent = "Owner PIN";
+        pinDesc.textContent = "Apna PIN enter karein.";
+        unlockBtn.textContent = "Unlock Studio";
+      }
+    }
+    syncPin();
+
+    unlockBtn.onclick = function () {
+      const v = (pinInput.value || "").trim();
+      if (v.length < 4) {
+        pinMsg.style.color = "#fb7185";
+        pinMsg.textContent = "Kam se kam 4 digit PIN likhein.";
+        return;
+      }
+      const saved = localStorage.getItem(PIN_STORAGE);
+      if (!saved) {
+        localStorage.setItem(PIN_STORAGE, v);
+        pinMsg.textContent = "";
+        pinBox.style.display = "none";
+        studioBox.style.display = "flex";
+      } else if (v === saved) {
+        pinMsg.textContent = "";
+        pinBox.style.display = "none";
+        studioBox.style.display = "flex";
+      } else {
+        pinMsg.style.color = "#fb7185";
+        pinMsg.textContent = "Galat PIN hai.";
+      }
+    };
+
+    resetBtn.onclick = function () {
+      localStorage.removeItem(PIN_STORAGE);
+      pinInput.value = "";
+      pinMsg.style.color = "#34d399";
+      pinMsg.textContent = "PIN reset ho gaya. Naya PIN set karein.";
+      syncPin();
+    };
+
+    document.getElementById("uhLockBtn").onclick = function () {
+      pinInput.value = "";
+      studioBox.style.display = "none";
+      pinBox.style.display = "flex";
+    };
+
+    document.getElementById("uhGenBtn").onclick = function () {
+      const topic = (document.getElementById("uhTopic").value || "").trim() || "Creator Video";
+      const t = document.getElementById("uhType").value;
+      if (t === "title") {
+        document.getElementById("uhOut").textContent = `1. ${topic} — Yeh Kya Ho Gaya?! 🔥\n2. ${topic} Full Highlights 🚀\n3. ${topic} | Must Watch!`;
+      } else if (t === "hook") {
+        document.getElementById("uhOut").textContent = `⚡ Hook:\n"Agar aap ${topic} try karne wale ho, to pehle yeh zaroor dekhein..."`;
+      } else if (t === "desc") {
+        document.getElementById("uhOut").textContent = `${topic} ka fast breakdown is video mein dekhein.\n\n#HarshuStudio #Shorts #Trending`;
+      } else {
+        document.getElementById("uhOut").textContent = `😂 Punchline:\n"${topic} ka plan 2 minute mein banaya tha… aur poora din nikal gaya!"`;
+      }
+    };
+  }
+
+  buildCleanUI();
+  window.addEventListener("DOMContentLoaded", buildCleanUI);
+  window.addEventListener("load", buildCleanUI);
+
+  if (window.MutationObserver) {
+    const obs = new MutationObserver(function () {
+      if (document.body && !document.getElementById(LOCK_ID)) {
+        buildCleanUI();
+      }
+    });
+    const startObs = () => {
+      if (document.body) {
+        obs.observe(document.body, { childList: true, subtree: false });
+      }
+    };
+    if (document.body) startObs();
+    else window.addEventListener("DOMContentLoaded", startObs);
+  }
+})();
+</script>
 
