@@ -954,102 +954,21 @@
   });
 })();
 </script>
-  function removeDuplicatePinBox() {
-    const targets = [
-      "Private Owner Access",
-      "PIN Dobara Likhein",
-      "Set Owner PIN & Enter"
-    ];
-
-    const allNodes = Array.from(
-      document.querySelectorAll("div, section, form, aside, article, main")
-    );
-
-    // Un elements ko dhoondein jinke andar duplicate PIN text hai
-    const matchingNodes = allNodes.filter((el) => {
-      const txt = (el.innerText || "").trim();
-      return targets.some((t) => txt.includes(t));
-    });
-
-    // Sabse andar waale (leaf) duplicate boxes ko hide/remove karein
-    matchingNodes.forEach((el) => {
-      const hasChildMatch = matchingNodes.some(
-        (other) => other !== el && el.contains(other)
-      );
-      if (!hasChildMatch) {
-        el.style.setProperty("display", "none", "important");
-        el.style.setProperty("visibility", "hidden", "important");
-        el.style.setProperty("width", "0px", "important");
-        el.style.setProperty("max-width", "0px", "important");
-        el.style.setProperty("min-width", "0px", "important");
-        el.style.setProperty("flex", "0 0 0px", "important");
-        el.style.setProperty("pointer-events", "none", "important");
-      }
-    });
-
-    // Standalone App mode vs Chrome Browser mode class
-    const isStandaloneApp =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
-
-    document.documentElement.classList.toggle("harshu-app-mode", isStandaloneApp);
-    document.documentElement.classList.toggle("harshu-browser-mode", !isStandaloneApp);
-
-    // Single column & no side overflow
-    document.documentElement.style.setProperty("overflow-x", "hidden", "important");
-    document.body.style.setProperty("overflow-x", "hidden", "important");
-    document.body.style.setProperty("max-width", "100vw", "important");
-
-    Array.from(document.body.children).forEach((child) => {
-      if (child.tagName !== "SCRIPT") {
-        child.style.setProperty("max-width", "100%", "important");
-        child.style.setProperty("flex-wrap", "wrap", "important");
-      }
-    });
-  }
-
-  // Runtime PWA manifest for Chrome + App mode
-  function ensureAppManifest() {
-    if (document.querySelector('link[rel="manifest"]')) return;
-
-    const manifestData = {
-      name: "Harshu AI Studio",
-      short_name: "Harshu Studio",
-      start_url: "./",
-      scope: "./",
-      display: "standalone",
-      background_color: "#0b0f17",
-      theme_color: "#0b0f17"
-    };
-
-    const blob = new Blob([JSON.stringify(manifestData)], {
-      type: "application/manifest+json"
-    });
-    const link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  }
-
-  // PIN localStorage state reset helper
-  window.resetHarshuPinState = function () {
-    Object.keys(localStorage).forEach((key) => {
-      if (/pin|lock|owner|auth|pass/i.test(key)) {
-        localStorage.removeItem(key);
-      }
-    });
-    sessionStorage.clear();
-    removeDuplicatePinBox();
-    location.reload();
-  };
-
-  ensureAppManifest();
-  removeDuplicatePinBox();
-  window.addEventListener("DOMContentLoaded", removeDuplicatePinBox);
-  window.addEventListener("load", removeDuplicatePinBox);
-  window.addEventListener("resize", removeDuplicatePinBox);
-  setInterval(removeDuplicatePinBox, 600);
-})();
 </script>
 </body>
 </html>
+<style id="harshu-clean-fix">
+  /* Agar side-by-side 2 cards aayein to doosra duplicate card hide karein */
+  [class*="pin"] + [class*="pin"],
+  [id*="pin"] + [id*="pin"],
+  .card + .card,
+  .box + .box {
+    display: none !important;
+  }
+
+  /* Mobile par clean single-column layout */
+  html, body {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+</style>
