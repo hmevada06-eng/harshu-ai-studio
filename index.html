@@ -5189,3 +5189,489 @@ form button{border:0;border-radius:14px;padding:0 18px;font-weight:700;backgroun
   setInterval(scrubStrayCodeText, 500);
 })();
 </script>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f1c" />
+  <title>Harshu AI Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #0b0f1c;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(79, 70, 229, 0.28), transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(219, 39, 119, 0.22), transparent 48%),
+        linear-gradient(180deg, #13182e 0%, #090d18 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 18px;
+      background: rgba(20, 26, 46, 0.88);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .h-badge {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1 0%, #ec4899 58%, #f59e0b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .online-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .online-pill.offline {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .main-card {
+      width: 100%;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(17, 23, 42, 0.92);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .grad-banner {
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(115deg, #6366f1 0%, #ec4899 52%, #f59e0b 100%);
+      color: #ffffff;
+    }
+
+    .grad-banner h2 {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .grad-banner p {
+      font-size: 12.5px;
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .input-box {
+      width: 100%;
+      background: #0c1120;
+      color: #f8fafc;
+      border: 1.5px solid rgba(129, 140, 248, 0.35);
+      border-radius: 13px;
+      padding: 13px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-box::placeholder {
+      color: #94a3b8;
+    }
+
+    .input-box:focus {
+      border-color: #ec4899;
+    }
+
+    textarea.input-box {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13.5px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(90deg, #4f7cff 0%, #a855f7 52%, #ec4899 100%);
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border-radius: 13px;
+      padding: 12.5px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: #1a2238;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result-box {
+      background: #0c1120;
+      border: 1.5px solid rgba(129, 140, 248, 0.35);
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 76px;
+      color: #e2e8f0;
+    }
+
+    .note {
+      font-size: 12px;
+      font-weight: 700;
+      color: #34d399;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    .note.err {
+      color: #fb7185;
+    }
+
+    .hide {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appRoot">
+    <div class="header-card">
+      <div class="brand-left">
+        <div class="h-badge">H</div>
+        <div>
+          <div class="brand-title">Harshu AI Studio</div>
+          <div class="brand-sub" id="modeTxt">Chrome Web Mode</div>
+        </div>
+      </div>
+      <span class="online-pill" id="netTxt">Online</span>
+    </div>
+
+    <div class="main-card" id="pinCard">
+      <div class="grad-banner">
+        <h2 id="pinHeading">Set Owner PIN</h2>
+        <p id="pinDesc">Pehli baar 4-8 digit PIN set karein.</p>
+      </div>
+
+      <input
+        class="input-box"
+        id="pinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="8"
+        placeholder="PIN enter karein"
+        autocomplete="off"
+      />
+
+      <button class="btn-primary" id="unlockBtn" type="button">Set PIN &amp; Open Studio</button>
+      <button class="btn-secondary" id="resetBtn" type="button">Reset PIN</button>
+      <div class="note hide" id="pinNote"></div>
+    </div>
+
+    <div class="main-card hide" id="studioCard">
+      <div class="grad-banner">
+        <h2>Harshu Creator Studio</h2>
+        <p>Titles, hooks, description aur punchlines generate karein.</p>
+      </div>
+
+      <select class="input-box" id="toolSelect">
+        <option value="title">Video Titles</option>
+        <option value="hook">2-Second Hook</option>
+        <option value="desc">Description &amp; Tags</option>
+        <option value="line">Short Punchline</option>
+      </select>
+
+      <textarea
+        class="input-box"
+        id="topicInput"
+        placeholder="Topic likhein..."
+      ></textarea>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="genBtn" type="button">Generate</button>
+        <button class="btn-secondary" id="copyBtn" type="button">Copy</button>
+      </div>
+
+      <div class="result-box" id="outBox">Output yahan dikhega...</div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" id="lockBtn" type="button">Lock</button>
+        <button class="btn-secondary" id="clearBtn" type="button">Clear</button>
+      </div>
+
+      <div class="note hide" id="studioNote"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          for (var i = 0; i < regs.length; i++) {
+            regs[i].unregister();
+          }
+        }).catch(function () {});
+      }
+
+      if (window.caches && typeof window.caches.keys === "function") {
+        window.caches.keys().then(function (keys) {
+          for (var i = 0; i < keys.length; i++) {
+            window.caches.delete(keys[i]);
+          }
+        }).catch(function () {});
+      }
+
+      var mem = {};
+      function readVal(k) {
+        try {
+          return window.localStorage.getItem(k);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+        }
+      }
+      function saveVal(k, v) {
+        try {
+          window.localStorage.setItem(k, v);
+        } catch (e) {
+          mem[k] = v;
+        }
+      }
+      function dropVal(k) {
+        try {
+          window.localStorage.removeItem(k);
+        } catch (e) {
+          delete mem[k];
+        }
+      }
+
+      var PIN_KEY = "harshu_pin_exact_v1";
+      var OUT_KEY = "harshu_out_exact_v1";
+
+      var modeTxt = document.getElementById("modeTxt");
+      var netTxt = document.getElementById("netTxt");
+      var pinCard = document.getElementById("pinCard");
+      var studioCard = document.getElementById("studioCard");
+      var pinHeading = document.getElementById("pinHeading");
+      var pinDesc = document.getElementById("pinDesc");
+      var pinInput = document.getElementById("pinInput");
+      var unlockBtn = document.getElementById("unlockBtn");
+      var resetBtn = document.getElementById("resetBtn");
+      var pinNote = document.getElementById("pinNote");
+
+      var toolSelect = document.getElementById("toolSelect");
+      var topicInput = document.getElementById("topicInput");
+      var genBtn = document.getElementById("genBtn");
+      var copyBtn = document.getElementById("copyBtn");
+      var outBox = document.getElementById("outBox");
+      var lockBtn = document.getElementById("lockBtn");
+      var clearBtn = document.getElementById("clearBtn");
+      var studioNote = document.getElementById("studioNote");
+
+      function showNote(el, msg, isErr) {
+        el.textContent = msg;
+        el.className = isErr ? "note err" : "note";
+      }
+
+      function updateStatus() {
+        var standalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+        modeTxt.textContent = standalone ? "App Mode" : "Chrome Web Mode";
+
+        var online = navigator.onLine;
+        netTxt.textContent = online ? "Online" : "Offline";
+        netTxt.classList.toggle("offline", !online);
+      }
+
+      function syncPinUI() {
+        var saved = readVal(PIN_KEY);
+        if (!saved) {
+          pinHeading.textContent = "Set Owner PIN";
+          pinDesc.textContent = "Pehli baar 4-8 digit PIN set karein.";
+          unlockBtn.textContent = "Set PIN & Open Studio";
+        } else {
+          pinHeading.textContent = "Owner PIN";
+          pinDesc.textContent = "Apna 4-8 digit PIN enter karein.";
+          unlockBtn.textContent = "Unlock Studio";
+        }
+      }
+
+      function openStudio() {
+        pinNote.className = "note hide";
+        pinCard.classList.add("hide");
+        studioCard.classList.remove("hide");
+        var prev = readVal(OUT_KEY);
+        if (prev) {
+          outBox.textContent = prev;
+        }
+      }
+
+      updateStatus();
+      syncPinUI();
+      window.addEventListener("online", updateStatus);
+      window.addEventListener("offline", updateStatus);
+
+      unlockBtn.onclick = function () {
+        var val = (pinInput.value || "").trim();
+        if (val.length < 4) {
+          showNote(pinNote, "Kam se kam 4 digit PIN enter karein.", true);
+          return;
+        }
+        var saved = readVal(PIN_KEY);
+        if (!saved) {
+          saveVal(PIN_KEY, val);
+          pinInput.value = "";
+          openStudio();
+        } else if (val === saved) {
+          pinInput.value = "";
+          openStudio();
+        } else {
+          showNote(pinNote, "Galat PIN hai.", true);
+        }
+      };
+
+      pinInput.onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          unlockBtn.click();
+        }
+      };
+
+      resetBtn.onclick = function () {
+        dropVal(PIN_KEY);
+        pinInput.value = "";
+        showNote(pinNote, "PIN reset ho gaya. Naya PIN set karein.", false);
+        syncPinUI();
+      };
+
+      lockBtn.onclick = function () {
+        pinInput.value = "";
+        studioCard.classList.add("hide");
+        pinCard.classList.remove("hide");
+        syncPinUI();
+      };
+
+      genBtn.onclick = function () {
+        var topic = (topicInput.value || "").trim() || "New Video";
+        var mode = toolSelect.value;
+        var out = "";
+
+        if (mode === "title") {
+          out =
+            "1. " + topic + " - Complete Guide\n" +
+            "2. " + topic + " | Must Watch\n" +
+            "3. " + topic + " - Highlights";
+        } else if (mode === "hook") {
+          out = '2-Second Hook:\n"Agar aap ' + topic + ' try karne wale ho, to pehle yeh baat zaroor dekhein."';
+        } else if (mode === "desc") {
+          var clean = topic.replace(/[^a-zA-Z0-9]/g, "") || "HarshuAIStudio";
+          out = topic + " ka fast breakdown dekhein.\n\n#HarshuAIStudio #Shorts #" + clean;
+        } else {
+          out = 'Punchline:\n"' + topic + ' ka plan 2 minute mein banaya tha, aur poora din nikal gaya."';
+        }
+
+        outBox.textContent = out;
+        saveVal(OUT_KEY, out);
+        showNote(studioNote, "Generated.", false);
+      };
+
+      copyBtn.onclick = function () {
+        var txt = outBox.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            showNote(studioNote, "Copied.", false);
+          }).catch(function () {
+            showNote(studioNote, "Text select karke copy karein.", false);
+          });
+        } else {
+          showNote(studioNote, "Text select karke copy karein.", false);
+        }
+      };
+
+      clearBtn.onclick = function () {
+        topicInput.value = "";
+        outBox.textContent = "Output yahan dikhega...";
+        dropVal(OUT_KEY);
+        showNote(studioNote, "Cleared.", false);
+      };
+    })();
+  </script>
+</body>
+</html>
