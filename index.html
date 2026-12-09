@@ -973,4 +973,47 @@
   }
 </style>
 <script>
->
+><script>
+(function () {
+  const badPhrases = [
+    "function removeDuplicatePinBox()",
+    "removeDuplicatePinBox",
+    "ensureAppManifest",
+    "resetHarshuPinState",
+    "setInterval(removeDuplicatePinBox"
+  ];
+
+  function scrubStrayCodeText() {
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      null
+    );
+
+    const toRemove = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const parentTag = node.parentElement ? node.parentElement.tagName : "";
+      if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+      const val = node.nodeValue || "";
+      if (badPhrases.some((p) => val.includes(p))) {
+        toRemove.push(node);
+      }
+    }
+
+    toRemove.forEach((n) => {
+      n.nodeValue = "";
+      if (n.parentElement && n.parentElement.childNodes.length === 1 && n.parentElement.textContent.trim() === "") {
+        n.parentElement.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  scrubStrayCodeText();
+  document.addEventListener("DOMContentLoaded", scrubStrayCodeText);
+  window.addEventListener("load", scrubStrayCodeText);
+  setInterval(scrubStrayCodeText, 500);
+})();
+</script>
+
