@@ -1,30 +1,914 @@
-<!doctype html>
-<html lang="hi"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>HARSH AI STUDIO</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css">
-</head><body>
-<header><img class="brand-icon" src="assets/icon-192.png" alt="HARSH AI STUDIO app icon"><div><b>HARSH AI STUDIO</b><small>CREATE • EDIT • PUBLISH</small></div><span class="version">v1.3.0</span></header>
-<div id="ownerGate" class="gate"><div class="gate-card"><img src="assets/icon-192.png" alt="HARSH AI STUDIO"><p class="eyebrow">PRIVATE OWNER ACCESS</p><h1 id="gateTitle">Welcome, Owner</h1><p id="gateHelp">Apna private Owner PIN set karein. Yeh is device par local lock hai; production-grade account security ke liye secure server login agle phase mein add hoga.</p><input id="ownerPin" type="password" inputmode="numeric" maxlength="12" placeholder="4–12 digit PIN" autocomplete="off"><input id="ownerPinConfirm" type="password" inputmode="numeric" maxlength="12" placeholder="PIN dobara likhein"><button id="ownerUnlock" class="primary">Set Owner PIN & Enter</button><p id="gateMsg" class="hint" aria-live="polite"></p></div></div>
-<main id="appMain" hidden>
-<section class="hero"><small>YOUR PERSONAL CREATOR WORKSPACE</small><h1>Ideas ko banao<br><em>reality mein.</em></h1><p>AI tools, creator studio aur projects — ek hi jagah, aapke control mein.</p></section>
-<nav aria-label="Main navigation"><button class="tab active" data-tab="assistant">AI Assistant</button><button class="tab" data-tab="studio">Creator Studio</button><button class="tab" data-tab="projects">My Projects</button><button class="tab" data-tab="settings">Settings</button></nav>
-<section id="assistant" class="page active">
- <article class="command-card"><div class="section-head"><h2>👑 Personal Command Center</h2><span class="pill">Owner mode</span></div><p class="hint">HARSH AI ko text ya voice se command dein. Abhi local command demo active hai; live AI brain backend connection agle milestone mein aayega.</p><label>Apni command likho</label><textarea id="commandInput" rows="3" placeholder="Example: Mere liye GTA 6 par ek YouTube Shorts script banao"></textarea><div class="actions"><button id="sendCommand" class="primary">Send Command</button><button id="voiceCommand" class="secondary">🎙️ Speak</button></div><div class="actions"><button id="speakReply" class="secondary">🔊 Read Reply</button><button id="lockApp" class="secondary">🔒 Lock App</button></div><p id="commandReply" class="command-reply" aria-live="polite">Namaste Owner! Main HARSH AI STUDIO hoon. Aapki command ka intezar hai.</p><p id="voiceStatus" class="hint"></p></article>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harshu AI Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #1a2436;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #263248;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 6px; }
+    input, textarea, select, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button {
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--card-2); border: 1px solid var(--border); }
+    button.secondary:hover { background: #223048; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1 1 160px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+    .msg {
+      padding: 11px 13px;
+      border-radius: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.94rem;
+    }
+    .msg.user { background: #1d3557; align-self: flex-end; max-width: 88%; }
+    .msg.ai { background: var(--card-2); border: 1px solid var(--border); align-self: flex-start; max-width: 92%; }
+    .status { font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- PIN LOCK / SETUP -->
+    <div id="authCard" class="card">
+      <h1>Harshu AI Studio</h1>
+      <p id="authDesc" class="sub">Private Owner Access — PIN set karein ya enter karein.</p>
 
- <article><div class="section-head"><h2>✨ AI Assistant</h2><span class="pill">Preview mode</span></div><p class="hint">Apna kaam likho. Filhaal yeh offline demo assistant hai; real AI ke liye secure AI API/backend connect karna hoga.</p>
- <label>What do you want to create?</label><select id="task"><option value="script">YouTube video script</option><option value="title">YouTube title ideas</option><option value="description">Video description & hashtags</option><option value="shorts">YouTube Shorts dialogue</option><option value="ideas">Video ideas</option></select>
- <label>Topic / details</label><textarea id="prompt" rows="4" placeholder="Example: GTA 6 budget gaming setup in Hindi"></textarea>
- <button id="generate" class="primary">Generate content</button><label>Generated result</label><textarea id="result" rows="7" placeholder="Your result will appear here..."></textarea><div class="actions"><button id="copyResult" class="secondary">Copy result</button><button id="saveResult" class="secondary">Save project</button></div><p id="aiMsg" class="hint" aria-live="polite"></p></article>
-</section>
-<section id="studio" class="page">
- <div class="tiles"><div>🎬<b>Video Preview</b><small>Upload se pehle dekho</small></div><div>🖼️<b>Thumbnail</b><small>Image check karo</small></div><div>✨<b>SEO Details</b><small>Title & description</small></div><div>📤<b>YouTube Setup</b><small>Upload preparation</small></div></div>
- <article><h2>01 · Video select karo</h2><input id="video" type="file" accept="video/*"><video id="vp" controls playsinline hidden></video><p id="vi" class="hint">Abhi video select nahi hui.</p></article>
- <article><h2>02 · Thumbnail select karo</h2><input id="image" type="file" accept="image/*"><img id="ip" alt="Thumbnail preview" hidden><label>Thumbnail text</label><input id="thumbText" placeholder="GTA 6 NEW UPDATE!"><p id="ii" class="hint">Abhi thumbnail select nahi hui.</p></article>
- <article><h2>03 · Video details</h2><label>Video title</label><input id="title" maxlength="100" placeholder="YouTube title"><label>Description</label><textarea id="desc" rows="4" placeholder="Video description..."></textarea><label>Tags (comma separated)</label><input id="tags" placeholder="GTA 6, Gaming, Hindi Gameplay"><label>Hashtags</label><input id="hashtags" placeholder="#GTA6 #Gaming"><label>Upload privacy</label><select id="privacy"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select><button id="save" class="secondary">Details save karo</button><p id="saved" class="hint"></p></article>
- <article><h2>04 · Final review</h2><p class="hint">Channel: <b>@harshsvicetrio</b></p><p>Privacy: <b id="rprivacy">Private</b></p><p>Title: <b id="rtitle">Abhi title nahi diya</b></p><label class="check"><input type="checkbox" id="approval"> Maine video, thumbnail, title, description aur privacy check kar li hai.</label><button id="upload" class="primary">Approve & Upload</button><p id="status" class="hint">YouTube abhi connect nahi hai. Secure Google OAuth setup ke baad actual upload enable hoga.</p></article>
-</section>
-<section id="projects" class="page"><article><div class="section-head"><h2>📁 My Projects</h2><button id="refreshProjects" class="secondary compact">Refresh</button></div><p class="hint">Saved projects isi device ke browser storage mein rahenge.</p><div id="projectList" class="project-list"><p class="hint">Abhi koi project save nahi hai.</p></div></article></section>
-<section id="settings" class="page"><article><h2>App Settings</h2><label>Default upload privacy</label><select id="defaultPrivacy"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select><label>App language</label><select id="language"><option value="hi">Hindi + Hinglish</option><option value="en">English</option></select><label>YouTube channel</label><input value="@harshsvicetrio" readonly><button id="settingsSave" class="secondary">Settings save karo</button><p id="settingsMsg" class="hint"></p></article><article><h2>Owner Security & AI connection</h2><p class="hint">Is version mein API keys ya Google passwords store nahi hote. Real AI aur YouTube upload ke liye secure backend + OAuth connection zaroori hai. API key ko app ke code mein kabhi hardcode nahi karna chahiye.</p></article><article><h2>Upgrade information</h2><p class="hint">Project modular hai. Future versions mein AI API, voice-over, captions, video rendering, YouTube OAuth, analytics aur multi-channel support add kiya ja sakta hai.</p><b>HARSH AI STUDIO · v1.3.0</b></article></section>
-</main><footer>HARSH AI STUDIO · Your ideas, your studio.</footer>
-<script src="modules/app.js"></script></body></html>
+      <div id="setupPinForm">
+        <label for="newPin">Naya PIN (4–12 digits)</label>
+        <input id="newPin" type="password" inputmode="numeric" maxlength="12" placeholder="4–12 digit PIN likhein" />
+        <label for="confirmPin">PIN Dobara Likhein</label>
+        <input id="confirmPin" type="password" inputmode="numeric" maxlength="12" placeholder="Wahi PIN dobara likhein" />
+        <div style="margin-top: 12px;">
+          <button id="savePinBtn" type="button">Set Owner PIN & Enter</button>
+        </div>
+      </div>
+
+      <div id="unlockPinForm" class="hidden">
+        <label for="loginPin">Apna Owner PIN Likhein</label>
+        <input id="loginPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN enter karein" />
+        <div class="row" style="margin-top: 12px;">
+          <button id="unlockBtn" type="button">Unlock Studio</button>
+          <button id="resetPinBtn" class="secondary" type="button">Reset PIN</button>
+        </div>
+      </div>
+
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <!-- MAIN STUDIO -->
+    <div id="studioCard" class="card hidden">
+      <div class="topbar">
+        <div>
+          <h1>Harshu AI Studio</h1>
+          <div class="sub">API Key browser localStorage mein save hoti hai</div>
+        </div>
+        <div class="row" style="flex: 0 0 auto;">
+          <span class="badge">gemini-3.5-flash-lite</span>
+          <button id="lockBtn" class="secondary" type="button" style="width:auto; padding:8px 12px;">Lock</button>
+        </div>
+      </div>
+
+      <label for="apiKeyInput">Gemini API Key</label>
+      <div class="row">
+        <input id="apiKeyInput" type="password" placeholder="AIza... apni Gemini API key yahan daalein" />
+        <button id="saveKeyBtn" type="button" style="flex: 0 0 130px;">Save Key</button>
+      </div>
+      <div id="keyStatus" class="status"></div>
+
+      <label for="modelSelect">Model</label>
+      <select id="modelSelect">
+        <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+      </select>
+
+      <div id="chatBox" class="chat-box">
+        <div class="msg ai">Namaste! API key save karke neeche apna prompt likhein aur Send dabayein.</div>
+      </div>
+
+      <label for="promptInput">Prompt</label>
+      <textarea id="promptInput" rows="3" placeholder="Yahan apna message ya idea likhein..."></textarea>
+      <div style="margin-top: 10px;">
+        <button id="sendBtn" type="button">Send Prompt</button>
+      </div>
+      <div id="chatStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const PIN_KEY = "harshu_studio_pin_v1";
+    const API_KEY_STORAGE = "harshu_gemini_api_key_v1";
+
+    const authCard = document.getElementById("authCard");
+    const studioCard = document.getElementById("studioCard");
+    const setupPinForm = document.getElementById("setupPinForm");
+    const unlockPinForm = document.getElementById("unlockPinForm");
+    const authDesc = document.getElementById("authDesc");
+    const authStatus = document.getElementById("authStatus");
+
+    const newPinEl = document.getElementById("newPin");
+    const confirmPinEl = document.getElementById("confirmPin");
+    const loginPinEl = document.getElementById("loginPin");
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const keyStatus = document.getElementById("keyStatus");
+    const modelSelect = document.getElementById("modelSelect");
+    const chatBox = document.getElementById("chatBox");
+    const promptInput = document.getElementById("promptInput");
+    const chatStatus = document.getElementById("chatStatus");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function initAuth() {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (savedPin) {
+        authDesc.textContent = "Is device ke liye apna Owner PIN enter karein.";
+        setupPinForm.classList.add("hidden");
+        unlockPinForm.classList.remove("hidden");
+      } else {
+        authDesc.textContent = "Pehli baar ke liye 4–12 digit ka Owner PIN set karein.";
+        setupPinForm.classList.remove("hidden");
+        unlockPinForm.classList.add("hidden");
+      }
+    }
+
+    function openStudio() {
+      authCard.classList.add("hidden");
+      studioCard.classList.remove("hidden");
+      const savedKey = localStorage.getItem(API_KEY_STORAGE) || "";
+      apiKeyInput.value = savedKey;
+      keyStatus.textContent = savedKey ? "API key localStorage mein saved hai." : "Koi API key saved nahi hai.";
+      keyStatus.className = "status " + (savedKey ? "ok" : "");
+    }
+
+    document.getElementById("savePinBtn").addEventListener("click", () => {
+      const p1 = newPinEl.value.trim();
+      const p2 = confirmPinEl.value.trim();
+      if (!/^\d{4,12}$/.test(p1)) {
+        authStatus.textContent = "PIN 4 se 12 digits ke beech hona chahiye.";
+        authStatus.className = "status err";
+        return;
+      }
+      if (p1 !== p2) {
+        authStatus.textContent = "Dono PIN match nahi kar rahe hain.";
+        authStatus.className = "status err";
+        return;
+      }
+      localStorage.setItem(PIN_KEY, p1);
+      authStatus.textContent = "";
+      openStudio();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const entered = loginPinEl.value.trim();
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (entered === savedPin) {
+        loginPinEl.value = "";
+        authStatus.textContent = "";
+        openStudio();
+      } else {
+        authStatus.textContent = "Galat PIN. Dobara try karein.";
+        authStatus.className = "status err";
+      }
+    });
+
+    document.getElementById("resetPinBtn").addEventListener("click", () => {
+      localStorage.removeItem(PIN_KEY);
+      newPinEl.value = "";
+      confirmPinEl.value = "";
+      loginPinEl.value = "";
+      authStatus.textContent = "PIN reset ho gaya. Naya PIN set karein.";
+      authStatus.className = "status ok";
+      initAuth();
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      studioCard.classList.add("hidden");
+      authCard.classList.remove("hidden");
+      loginPinEl.value = "";
+      initAuth();
+    });
+
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        keyStatus.textContent = "Pehle valid Gemini API key likhein.";
+        keyStatus.className = "status err";
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, key);
+      keyStatus.textContent = "API key browser ke localStorage mein save ho gayi.";
+      keyStatus.className = "status ok";
+    });
+
+    function appendMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE) || apiKeyInput.value.trim();
+      const model = modelSelect.value;
+      const prompt = promptInput.value.trim();
+
+      if (!apiKey) {
+        chatStatus.textContent = "Pehle Gemini API key save karein.";
+        chatStatus.className = "status err";
+        return;
+      }
+      if (!prompt) {
+        chatStatus.textContent = "Kuch prompt likhein.";
+        chatStatus.className = "status err";
+        return;
+      }
+
+      appendMsg("user", prompt);
+      promptInput.value = "";
+      sendBtn.disabled = true;
+      chatStatus.textContent = "Response aa raha hai...";
+      chatStatus.className = "status";
+
+      const aiBubble = appendMsg("ai", "Thinking...");
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts
+          ?.map(p => p.text || "")
+          .join("")
+          .trim() || "Koi text response nahi aaya.";
+
+        aiBubble.textContent = reply;
+        chatStatus.textContent = "Done.";
+        chatStatus.className = "status ok";
+      } catch (err) {
+        aiBubble.textContent = "Error: " + err.message;
+        chatStatus.textContent = err.message;
+        chatStatus.className = "status err";
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    initAuth();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harshu AI Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #1a2436;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #263248;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    .sub { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 6px; }
+    input, textarea, select, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.94rem;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button {
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--card-2); border: 1px solid var(--border); }
+    button.secondary:hover { background: #223048; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1 1 160px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tab-btn {
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.92rem;
+    }
+    .msg.user { background: #1d3557; align-self: flex-end; max-width: 88%; }
+    .msg.ai { background: var(--card-2); border: 1px solid var(--border); align-self: flex-start; max-width: 92%; }
+    .project-item {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .project-item small { color: var(--muted); display: block; margin-bottom: 4px; }
+    .status { font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- PIN LOCK / SETUP -->
+    <div id="authCard" class="card">
+      <h1>HARSH AI STUDIO</h1>
+      <p id="authDesc" class="sub">Private Owner Access — PIN set karein ya enter karein.</p>
+
+      <div id="setupPinForm">
+        <label for="newPin">Naya PIN (4–12 digits)</label>
+        <input id="newPin" type="password" inputmode="numeric" maxlength="12" placeholder="4–12 digit PIN likhein" />
+        <label for="confirmPin">PIN Dobara Likhein</label>
+        <input id="confirmPin" type="password" inputmode="numeric" maxlength="12" placeholder="Wahi PIN dobara likhein" />
+        <div style="margin-top: 12px;">
+          <button id="savePinBtn" type="button">Set Owner PIN & Enter</button>
+        </div>
+      </div>
+
+      <div id="unlockPinForm" class="hidden">
+        <label for="loginPin">Apna Owner PIN Likhein</label>
+        <input id="loginPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN enter karein" />
+        <div class="row" style="margin-top: 12px;">
+          <button id="unlockBtn" type="button">Unlock Studio</button>
+          <button id="resetPinBtn" class="secondary" type="button">Reset PIN</button>
+        </div>
+      </div>
+
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <!-- MAIN STUDIO -->
+    <div id="studioCard" class="card hidden">
+      <div class="topbar">
+        <div>
+          <h1>HARSH AI STUDIO</h1>
+          <div class="sub">Assistant · Studio · Projects · Settings</div>
+        </div>
+        <div class="row" style="flex: 0 0 auto; align-items: center;">
+          <span class="badge">gemini-3.5-flash-lite</span>
+          <button id="lockBtn" class="secondary" type="button" style="width:auto; padding:8px 12px;">Lock</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="assistant" type="button">Assistant</button>
+        <button class="tab-btn" data-tab="studio" type="button">Studio</button>
+        <button class="tab-btn" data-tab="projects" type="button">Projects</button>
+        <button class="tab-btn" data-tab="settings" type="button">Settings</button>
+      </div>
+
+      <!-- TAB 1: ASSISTANT -->
+      <section id="tab-assistant" class="tab-panel" style="margin-top: 14px;">
+        <label for="assistantPrompt">What do you want to create?</label>
+        <textarea id="assistantPrompt" rows="3" placeholder="Topic / details likhein..."></textarea>
+        <div class="row" style="margin-top: 10px;">
+          <button id="assistantSendBtn" type="button">Generate</button>
+          <button id="saveAssistantProjectBtn" class="secondary" type="button">Save to Projects</button>
+        </div>
+        <div id="assistantStatus" class="status"></div>
+        <div id="chatBox" class="chat-box">
+          <div class="msg ai">Ready! Pehle Settings tab mein Gemini API Key save karein, phir yahan prompt bhejein.</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STUDIO -->
+      <section id="tab-studio" class="tab-panel hidden" style="margin-top: 14px;">
+        <p class="sub">01 Video idea · 02 Thumbnail concept · 03 Video details · 04 Final review</p>
+        <div class="grid-2">
+          <div class="box">
+            <h2>01 · Video Concept</h2>
+            <label for="videoTopic">Topic / Theme</label>
+            <input id="videoTopic" type="text" placeholder="Ex: Gaming highlight ya tech guide" />
+          </div>
+          <div class="box">
+            <h2>02 · Thumbnail Hook</h2>
+            <label for="thumbText">Thumbnail Text / Visual Idea</label>
+            <input id="thumbText" type="text" placeholder="Ex: Bold text + clear focal subject" />
+          </div>
+          <div class="box">
+            <h2>03 · Video Details</h2>
+            <label for="videoDetails">Title / Description Notes</label>
+            <input id="videoDetails" type="text" placeholder="Ex: Short hook, chapters, CTA" />
+          </div>
+          <div class="box">
+            <h2>04 · Final Review</h2>
+            <label for="reviewNotes">Checklist / Polish Notes</label>
+            <input id="reviewNotes" type="text" placeholder="Ex: Pacing, clarity, final check" />
+          </div>
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <button id="studioGenerateBtn" type="button">Build Studio Plan</button>
+          <button id="saveStudioProjectBtn" class="secondary" type="button">Save Plan to Projects</button>
+        </div>
+        <div id="studioStatus" class="status"></div>
+        <div id="studioOutput" class="box" style="margin-top: 10px; white-space: pre-wrap; min-height: 110px;">Studio output yahan dikhega.</div>
+      </section>
+
+      <!-- TAB 3: PROJECTS -->
+      <section id="tab-projects" class="tab-panel hidden" style="margin-top: 14px;">
+        <div class="row">
+          <button id="clearProjectsBtn" class="secondary" type="button">Clear Saved Projects</button>
+        </div>
+        <div id="projectsList" style="margin-top: 10px;"></div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden" style="margin-top: 14px;">
+        <label for="apiKeyInput">Gemini API Key (saved in browser localStorage)</label>
+        <div class="row">
+          <input id="apiKeyInput" type="password" placeholder="AIza... apni Gemini API key yahan daalein" />
+          <button id="saveKeyBtn" type="button" style="flex: 0 0 130px;">Save Key</button>
+        </div>
+        <div id="keyStatus" class="status"></div>
+
+        <label for="modelSelect">Active Model</label>
+        <select id="modelSelect">
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+        </select>
+
+        <div class="row" style="margin-top: 14px;">
+          <button id="settingsResetPinBtn" class="secondary" type="button">Reset Owner PIN</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PIN_KEY = "harshu_studio_pin_v1";
+    const API_KEY_STORAGE = "harshu_gemini_api_key_v1";
+    const PROJECTS_KEY = "harshu_studio_projects_v1";
+
+    const authCard = document.getElementById("authCard");
+    const studioCard = document.getElementById("studioCard");
+    const setupPinForm = document.getElementById("setupPinForm");
+    const unlockPinForm = document.getElementById("unlockPinForm");
+    const authDesc = document.getElementById("authDesc");
+    const authStatus = document.getElementById("authStatus");
+
+    const newPinEl = document.getElementById("newPin");
+    const confirmPinEl = document.getElementById("confirmPin");
+    const loginPinEl = document.getElementById("loginPin");
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const keyStatus = document.getElementById("keyStatus");
+    const modelSelect = document.getElementById("modelSelect");
+    const chatBox = document.getElementById("chatBox");
+    const assistantPrompt = document.getElementById("assistantPrompt");
+    const assistantStatus = document.getElementById("assistantStatus");
+    const studioOutput = document.getElementById("studioOutput");
+    const studioStatus = document.getElementById("studioStatus");
+    const projectsList = document.getElementById("projectsList");
+
+    let lastAssistantReply = "";
+
+    function initAuth() {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (savedPin) {
+        authDesc.textContent = "Is device ke liye apna Owner PIN enter karein.";
+        setupPinForm.classList.add("hidden");
+        unlockPinForm.classList.remove("hidden");
+      } else {
+        authDesc.textContent = "Pehli baar ke liye 4–12 digit ka Owner PIN set karein.";
+        setupPinForm.classList.remove("hidden");
+        unlockPinForm.classList.add("hidden");
+      }
+    }
+
+    function openStudio() {
+      authCard.classList.add("hidden");
+      studioCard.classList.remove("hidden");
+      const savedKey = localStorage.getItem(API_KEY_STORAGE) || "";
+      apiKeyInput.value = savedKey;
+      keyStatus.textContent = savedKey ? "API key localStorage mein saved hai." : "Koi API key saved nahi hai.";
+      keyStatus.className = "status " + (savedKey ? "ok" : "");
+      renderProjects();
+    }
+
+    document.getElementById("savePinBtn").addEventListener("click", () => {
+      const p1 = newPinEl.value.trim();
+      const p2 = confirmPinEl.value.trim();
+      if (!/^\d{4,12}$/.test(p1)) {
+        authStatus.textContent = "PIN 4 se 12 digits ke beech hona chahiye.";
+        authStatus.className = "status err";
+        return;
+      }
+      if (p1 !== p2) {
+        authStatus.textContent = "Dono PIN match nahi kar rahe hain.";
+        authStatus.className = "status err";
+        return;
+      }
+      localStorage.setItem(PIN_KEY, p1);
+      authStatus.textContent = "";
+      openStudio();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const entered = loginPinEl.value.trim();
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (entered === savedPin) {
+        loginPinEl.value = "";
+        authStatus.textContent = "";
+        openStudio();
+      } else {
+        authStatus.textContent = "Galat PIN. Dobara try karein.";
+        authStatus.className = "status err";
+      }
+    });
+
+    function resetPinFlow() {
+      localStorage.removeItem(PIN_KEY);
+      newPinEl.value = "";
+      confirmPinEl.value = "";
+      loginPinEl.value = "";
+      studioCard.classList.add("hidden");
+      authCard.classList.remove("hidden");
+      authStatus.textContent = "PIN reset ho gaya. Naya PIN set karein.";
+      authStatus.className = "status ok";
+      initAuth();
+    }
+
+    document.getElementById("resetPinBtn").addEventListener("click", resetPinFlow);
+    document.getElementById("settingsResetPinBtn").addEventListener("click", resetPinFlow);
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      studioCard.classList.add("hidden");
+      authCard.classList.remove("hidden");
+      loginPinEl.value = "";
+      initAuth();
+    });
+
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        keyStatus.textContent = "Pehle valid Gemini API key likhein.";
+        keyStatus.className = "status err";
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, key);
+      keyStatus.textContent = "API key browser ke localStorage mein save ho gayi.";
+      keyStatus.className = "status ok";
+    });
+
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+          panel.classList.toggle("hidden", panel.id !== "tab-" + target);
+        });
+        if (target === "projects") renderProjects();
+      });
+    });
+
+    // Shared Gemini call
+    async function generateWithGemini(promptText) {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE) || apiKeyInput.value.trim();
+      const model = modelSelect.value || "gemini-3.5-flash-lite";
+      if (!apiKey) {
+        throw new Error("Pehle Settings tab mein Gemini API key save karein.");
+      }
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      }
+      return data?.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || "")
+        .join("")
+        .trim() || "Koi text response nahi aaya.";
+    }
+
+    function appendMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    document.getElementById("assistantSendBtn").addEventListener("click", async () => {
+      const prompt = assistantPrompt.value.trim();
+      if (!prompt) {
+        assistantStatus.textContent = "Pehle prompt likhein.";
+        assistantStatus.className = "status err";
+        return;
+      }
+      appendMsg("user", prompt);
+      assistantPrompt.value = "";
+      assistantStatus.textContent = "Generating...";
+      assistantStatus.className = "status";
+      const aiBubble = appendMsg("ai", "Thinking...");
+
+      try {
+        const reply = await generateWithGemini(prompt);
+        lastAssistantReply = reply;
+        aiBubble.textContent = reply;
+        assistantStatus.textContent = "Done.";
+        assistantStatus.className = "status ok";
+      } catch (err) {
+        aiBubble.textContent = "Error: " + err.message;
+        assistantStatus.textContent = err.message;
+        assistantStatus.className = "status err";
+      }
+    });
+
+    document.getElementById("studioGenerateBtn").addEventListener("click", async () => {
+      const topic = document.getElementById("videoTopic").value.trim();
+      const thumb = document.getElementById("thumbText").value.trim();
+      const details = document.getElementById("videoDetails").value.trim();
+      const review = document.getElementById("reviewNotes").value.trim();
+
+      const combinedPrompt = [
+        "Create a concise structured production plan based on these inputs:",
+        `01 Video Topic: ${topic || "Not specified"}`,
+        `02 Thumbnail Idea: ${thumb || "Not specified"}`,
+        `03 Video Details: ${details || "Not specified"}`,
+        `04 Final Review Notes: ${review || "Not specified"}`
+      ].join("\n");
+
+      studioStatus.textContent = "Building studio plan...";
+      studioStatus.className = "status";
+      studioOutput.textContent = "Thinking...";
+
+      try {
+        const plan = await generateWithGemini(combinedPrompt);
+        studioOutput.textContent = plan;
+        studioStatus.textContent = "Studio plan ready.";
+        studioStatus.className = "status ok";
+      } catch (err) {
+        studioOutput.textContent = "Error: " + err.message;
+        studioStatus.textContent = err.message;
+        studioStatus.className = "status err";
+      }
+    });
+
+    function getProjects() {
+      try {
+        return JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveProject(title, content) {
+      if (!content || !content.trim()) return;
+      const list = getProjects();
+      list.unshift({
+        id: Date.now(),
+        title,
+        content: content.trim(),
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(list.slice(0, 30)));
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const list = getProjects();
+      if (!list.length) {
+        projectsList.innerHTML = `<div class="box sub">Abhi koi project save nahi hai.</div>`;
+        return;
+      }
+      projectsList.innerHTML = list.map(item => `
+        <div class="project-item">
+          <small>${item.title} · ${item.time}</small>
+          <div style="white-space: pre-wrap; font-size: 0.9rem;">${item.content.replace(/</g, "&lt;")}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("saveAssistantProjectBtn").addEventListener("click", () => {
+      const content = lastAssistantReply || assistantPrompt.value.trim();
+      if (!content) {
+        assistantStatus.textContent = "Save karne ke liye kuch output ya prompt hona chahiye.";
+        assistantStatus.className = "status err";
+        return;
+      }
+      saveProject("Assistant Draft", content);
+      assistantStatus.textContent = "Projects tab mein save ho gaya.";
+      assistantStatus.className = "status ok";
+    });
+
+    document.getElementById("saveStudioProjectBtn").addEventListener("click", () => {
+      const text = studioOutput.textContent.trim();
+      if (!text || text === "Studio output yahan dikhega." || text === "Thinking...") {
+        studioStatus.textContent = "Pehle Studio plan generate karein.";
+        studioStatus.className = "status err";
+        return;
+      }
+      saveProject("Studio Plan", text);
+      studioStatus.textContent = "Projects tab mein save ho gaya.";
+      studioStatus.className = "status ok";
+    });
+
+    document.getElementById("clearProjectsBtn").addEventListener("click", () => {
+      localStorage.removeItem(PROJECTS_KEY);
+      renderProjects();
+    });
+
+    initAuth();
+  </script>
+</body>
+</html>
