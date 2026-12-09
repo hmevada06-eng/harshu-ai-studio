@@ -3463,4 +3463,213 @@
     .h-label {
       font-size
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Harshu AI Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      padding: 16px;
+      background: #090d16;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+    .head {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #131b2e; border: 1px solid #4c1d95; border-radius: 16px; padding: 12px 14px;
+    }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff;
+    }
+    .row-l { display: flex; align-items: center; gap: 10px; }
+    .title { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 11px; color: #c4b5fd; }
+    .badge { font-size: 11px; padding: 4px 9px; border-radius: 99px; background: #064e3b; color: #6ee7b7; }
+    .box {
+      background: #131b2e; border: 1px solid #4c1d95; border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 11px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
+      border-radius: 12px; padding: 13px; color: #fff;
+    }
+    .hero h2 { font-size: 18px; }
+    .hero p { font-size: 12px; margin-top: 2px; }
+    input, textarea, select {
+      width: 100%; background: #090d16; color: #fff;
+      border: 1px solid #5b21b6; border-radius: 10px; padding: 11px; font-size: 15px;
+    }
+    textarea { min-height: 80px; }
+    button {
+      width: 100%; border: none; border-radius: 10px; padding: 12px;
+      font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+    }
+    .btn2 { background: #1e293b; border: 1px solid #475569; }
+    .out {
+      background: #090d16; border: 1px solid #0284c7; border-radius: 10px;
+      padding: 11px; font-size: 13.5px; white-space: pre-wrap; min-height: 75px;
+    }
+    .note { font-size: 12px; color: #34d399; min-height: 16px; }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="row-l">
+        <div class="logo">H</div>
+        <div>
+          <div class="title">Harshu AI Studio</div>
+          <div class="sub" id="modeTxt">Web Mode</div>
+        </div>
+      </div>
+      <span class="badge" id="netTxt">Online</span>
+    </div>
+
+    <div class="box" id="pinView">
+      <div class="hero">
+        <h2 id="pinH">Owner PIN</h2>
+        <p id="pinP">4-8 digit PIN enter karein.</p>
+      </div>
+      <input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="PIN enter karein" />
+      <button id="unlockBtn" type="button">Unlock Studio</button>
+      <button class="btn2" id="resetBtn" type="button">Reset PIN</button>
+      <div class="note" id="pinNote"></div>
+    </div>
+
+    <div class="box hide" id="appView">
+      <div class="hero">
+        <h2>Creator Studio</h2>
+        <p>Fast lightweight studio</p>
+      </div>
+      <select id="kindSel">
+        <option value="title">🔥 Viral Titles</option>
+        <option value="hook">⚡ 2-Sec Hook</option>
+        <option value="tags">🎯 Description & Tags</option>
+        <option value="joke">😂 Shorts Punchline</option>
+      </select>
+      <textarea id="topicIn" placeholder="Topic likhein..."></textarea>
+      <button id="genBtn" type="button">Generate</button>
+      <button class="btn2" id="copyBtn" type="button">Copy Output</button>
+      <div class="out" id="outBox">Output yahan aayega...</div>
+      <button class="btn2" id="lockBtn" type="button">Lock</button>
+      <div class="note" id="appNote"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Purana service worker agar registered ho to unregister karein (hang rokne ke liye)
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          for (var i = 0; i < regs.length; i++) {
+            regs[i].unregister();
+          }
+        }).catch(function () {});
+      }
+
+      var KEY = "harshu_pin_lite_v1";
+      var pinView = document.getElementById("pinView");
+      var appView = document.getElementById("appView");
+      var pinH = document.getElementById("pinH");
+      var pinP = document.getElementById("pinP");
+      var pinIn = document.getElementById("pinIn");
+      var unlockBtn = document.getElementById("unlockBtn");
+      var resetBtn = document.getElementById("resetBtn");
+      var pinNote = document.getElementById("pinNote");
+
+      var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      document.getElementById("modeTxt").textContent = standalone ? "App Mode" : "Chrome Web Mode";
+      document.getElementById("netTxt").textContent = navigator.onLine ? "Online" : "Offline";
+
+      function syncPin() {
+        var saved = localStorage.getItem(KEY);
+        if (!saved) {
+          pinH.textContent = "Set Owner PIN";
+          pinP.textContent = "Pehli baar 4-8 digit PIN set karein.";
+          unlockBtn.textContent = "Set PIN & Open Studio";
+        } else {
+          pinH.textContent = "Owner PIN";
+          pinP.textContent = "Apna PIN enter karein.";
+          unlockBtn.textContent = "Unlock Studio";
+        }
+      }
+      syncPin();
+
+      unlockBtn.onclick = function () {
+        var v = (pinIn.value || "").trim();
+        if (v.length < 4) {
+          pinNote.style.color = "#fb7185";
+          pinNote.textContent = "Kam se kam 4 digit PIN likhein.";
+          return;
+        }
+        var saved = localStorage.getItem(KEY);
+        if (!saved) {
+          localStorage.setItem(KEY, v);
+          pinIn.value = "";
+          pinView.classList.add("hide");
+          appView.classList.remove("hide");
+        } else if (v === saved) {
+          pinIn.value = "";
+          pinView.classList.add("hide");
+          appView.classList.remove("hide");
+        } else {
+          pinNote.style.color = "#fb7185";
+          pinNote.textContent = "Galat PIN hai.";
+        }
+      };
+
+      resetBtn.onclick = function () {
+        localStorage.removeItem(KEY);
+        pinIn.value = "";
+        pinNote.style.color = "#34d399";
+        pinNote.textContent = "PIN reset ho gaya. Naya PIN set karein.";
+        syncPin();
+      };
+
+      document.getElementById("lockBtn").onclick = function () {
+        pinIn.value = "";
+        appView.classList.add("hide");
+        pinView.classList.remove("hide");
+        syncPin();
+      };
+
+      document.getElementById("genBtn").onclick = function () {
+        var t = (document.getElementById("topicIn").value || "").trim() || "New Video";
+        var k = document.getElementById("kindSel").value;
+        var res = "";
+        if (k === "title") res = "1. " + t + " — Yeh Kya Ho Gaya?! 🔥\n2. " + t + " Full Highlights 🚀\n3. " + t + " | Must Watch!";
+        else if (k === "hook") res = '⚡ Hook:\n"Agar aap ' + t + ' try karne wale ho, to pehle yeh secret zaroor dekh lena..."';
+        else if (k === "tags") res = t + " ka fast breakdown dekhein.\n\n#HarshuStudio #Shorts #Trending";
+        else res = '😂 Punchline:\n"' + t + ' ka plan 2 minute mein banaya tha… aur poora din nikal gaya!"';
+        document.getElementById("outBox").textContent = res;
+        document.getElementById("appNote").textContent = "Ready!";
+      };
+
+      document.getElementById("copyBtn").onclick = function () {
+        var txt = document.getElementById("outBox").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            document.getElementById("appNote").textContent = "Copied!";
+          }).catch(function () {
+            document.getElementById("appNote").textContent = "Text select karke copy karein.";
+          });
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
 
